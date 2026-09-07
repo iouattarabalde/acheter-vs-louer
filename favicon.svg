@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Acheter vs Louer">
+  <rect width="64" height="64" rx="13" fill="#1F1A15"/>
+  <path d="M32 9 L56 30 L8 30 Z" fill="#B8924A"/>
+  <rect x="14" y="33" width="36" height="9" rx="1.5" fill="#B8924A"/>
+  <rect x="14" y="45" width="36" height="11" rx="1.5" fill="#2E5D4F"/>
+</svg>

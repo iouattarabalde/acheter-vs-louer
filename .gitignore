@@ -1,0 +1,11 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+
+# Chiffres personnels, jamais dans un depot public
+mes-chiffres.json
+*.local.json

@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acheter vs Louer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#171310">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<script src="vendor/chart.umd.min.js"></script>
+<style>
+:root {
+  /* Mode sombre editorial chaud. Le simulateur de retraite est en clair, c'est
+     l'exception : la preference maison est le sombre. */
+  --bg:       #171310;
+  --surface:  #1F1A15;
+  --surface2: #272019;
+  --border:   #372F26;
+  --border2:  #4A4034;
+  --text:     #F0EAE0;
+  --muted:    #968B7C;
+
+  /* Regle semantique stricte. Les trois teintes de reference ne changent pas de
+     sens ; sur fond sombre elles recoivent une variante eclaircie pour le texte,
+     meme adaptation de lisibilite que la version Google Sheets. */
+  --green:     #2E5D4F;   /* option gagnante */
+  --green-lit: #7FBBA4;
+  --terra:     #B5482E;   /* perte monetaire reelle uniquement */
+  --terra-lit: #D9705A;
+  --gold:      #B8924A;   /* friction et avertissement */
+  --gold-dim:  #6B5528;
+
+  --serif: 'Fraunces', 'Playfair Display', Georgia, serif;
+  --mono:  'DM Mono', 'Courier New', monospace;
+  --sans:  'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* ────────────────────────────── EN TETE ────────────────────────────── */
+.header {
+  height: 48px; flex-shrink: 0;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 18px; padding: 0 22px;
+}
+.header h1 { font-family: var(--serif); font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+.header h1 em { font-style: italic; color: var(--gold); }
+.hsep { width: 1px; height: 16px; background: var(--border2); }
+.hsub { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; }
+.hspacer { flex: 1; }
+.boc {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: .5px; display: flex; align-items: center; gap: 6px;
+}
+.boc b { color: var(--gold); font-weight: 500; }
+.boc .dotlive { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.boc.off .dotlive { background: var(--border2); }
+
+.body { display: flex; flex: 1; min-height: 0; }
+
+/* ────────────────────────── RAIL DE SAISIE ─────────────────────────── */
+.left {
+  width: 336px; flex-shrink: 0; border-right: 1px solid var(--border);
+  overflow-y: auto; padding: 15px 15px 30px; display: flex; flex-direction: column; gap: 15px;
+}
+.left::-webkit-scrollbar { width: 3px; }
+.left::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.lbl {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--muted); display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.lbl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+.field {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 8px 10px; transition: border-color .15s;
+}
+.field:focus-within { border-color: var(--gold); }
+.field label { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.field .row { display: flex; align-items: baseline; gap: 3px; }
+.field .row > span { font-family: var(--mono); font-size: 10px; color: var(--muted); flex-shrink: 0; }
+.field input[type=number], .field input[type=text] {
+  flex: 1; min-width: 0; border: none; background: transparent;
+  font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--text);
+  outline: none; -moz-appearance: textfield; width: 100%;
+}
+.field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.field.warn { border-color: var(--gold); }
+.field-note { font-family: var(--mono); font-size: 8.5px; line-height: 1.45; color: var(--gold); margin-top: 5px; }
+.field-note.plain { color: var(--muted); }
+
+/* segmented */
+.seg { display: flex; }
+.seg button {
+  flex: 1; padding: 5px 4px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-family: var(--mono); font-size: 9px; cursor: pointer; transition: all .15s;
+}
+.seg button:not(:first-child) { border-left: none; }
+.seg button:first-child { border-radius: 3px 0 0 3px; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button.on { background: var(--gold); color: #171310; border-color: var(--gold); }
+
+/* enveloppes */
+.env { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.env-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border-bottom: 1px solid var(--surface2); cursor: pointer; transition: background .12s;
+}
+.env-row:hover { background: var(--surface2); }
+.env-row.locked { cursor: not-allowed; opacity: .55; }
+.env-row:last-of-type { border-bottom: none; }
+.env-name { flex: 1; font-family: var(--sans); font-size: 11.5px; font-weight: 300; min-width: 0; }
+.env-amt { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.env-row.on .env-amt { color: var(--green-lit); }
+.env-row.on .env-name { font-weight: 400; }
+.env-in {
+  width: 62px; border: none; background: transparent; text-align: right;
+  font-family: var(--mono); font-size: 11px; color: var(--muted); outline: none; -moz-appearance: textfield;
+}
+.env-in::-webkit-outer-spin-button, .env-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.env-row.on .env-in { color: var(--green-lit); }
+.cb {
+  width: 13px; height: 13px; flex-shrink: 0; border: 1px solid var(--border2); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; line-height: 1; color: transparent;
+}
+.env-row.on .cb { background: var(--green); border-color: var(--green); color: #F0EAE0; }
+.env-foot {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 8px 10px; background: var(--surface2); border-top: 1px solid var(--border);
+}
+.env-foot .k { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.env-foot .v { font-family: var(--serif); font-size: 16px; font-weight: 800; color: var(--green-lit); }
+.env-date { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+/* bascule */
+.toggle {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px; cursor: pointer;
+}
+.toggle:hover { border-color: var(--border2); }
+.toggle.on { border-color: var(--gold); }
+.tg-track { width: 26px; height: 14px; border-radius: 7px; background: var(--border2); flex-shrink: 0; position: relative; transition: background .15s; }
+.tg-knob { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); transition: left .15s; }
+.toggle.on .tg-track { background: var(--gold); }
+.toggle.on .tg-knob { left: 14px; }
+.tg-lbl { flex: 1; font-family: var(--sans); font-size: 11.5px; font-weight: 300; line-height: 1.35; }
+.toggle.on .tg-lbl { font-weight: 400; }
+
+/* accordeon */
+details.acc { border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+details.acc > summary {
+  list-style: none; cursor: pointer; padding: 8px 10px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted);
+  display: flex; align-items: center; gap: 7px;
+}
+details.acc > summary::-webkit-details-marker { display: none; }
+details.acc > summary::before { content: '+'; color: var(--gold); font-size: 11px; line-height: 1; }
+details.acc[open] > summary::before { content: '\2212'; }
+details.acc > summary:hover { color: var(--text); }
+.acc-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 7px; }
+.acc-body .lbl { margin-top: 4px; margin-bottom: 2px; }
+
+/* mise de fonds : curseur en pourcentage, jamais en dollars */
+.mdf { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 9px 11px 8px; }
+.mdf:focus-within { border-color: var(--gold); }
+.mdf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.mdf-head > label { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+.mdf-vals { display: flex; align-items: baseline; gap: 7px; }
+.mdf-pct { font-family: var(--serif); font-size: 19px; font-weight: 600; line-height: 1; }
+.mdf-amt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.mdf-track { position: relative; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; background: transparent; margin: 0; display: block; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--surface2); border: 1px solid var(--border); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: none; margin-top: -6px; }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--surface2); border: 1px solid var(--border); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: none; }
+input[type=range]:focus { outline: none; }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(184,146,74,.28); }
+.mdf-floor { position: absolute; top: 3px; height: 10px; width: 1px; background: var(--gold); pointer-events: none; }
+.mdf-scale { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 8px; color: var(--muted); margin-top: 3px; }
+.mdf-snap { background: none; border: none; border-bottom: 1px solid transparent; color: var(--muted); font-family: var(--mono); font-size: 8px; cursor: pointer; padding: 0 0 1px; }
+.mdf-snap:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+.io { display: flex; gap: 7px; }
+.io-btn {
+  flex: 1; padding: 7px 9px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 1.1px;
+  text-transform: uppercase; border-radius: 3px; cursor: pointer; transition: all .15s;
+}
+.io-btn:hover { border-color: var(--gold); color: var(--gold); }
+.field-note code { font-family: var(--mono); font-size: 8px; color: var(--muted); }
+
+.reset {
+  align-self: flex-start; padding: 0; border: none; background: none;
+  border-bottom: 1px solid transparent; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); cursor: pointer;
+}
+.reset:hover { color: var(--terra-lit); border-bottom-color: var(--border2); }
+
+/* ───────────────────────── ESPACE DE TRAVAIL ───────────────────────── */
+.right { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 13px 16px 13px; gap: 10px; }
+
+/* bandeau de verdict */
+.verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; flex-shrink: 0; }
+.vd {
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--border2);
+  border-radius: 4px; padding: 9px 13px; min-width: 0;
+}
+.vd.pass { border-left-color: var(--green); }
+.vd.fail { border-left-color: var(--terra); }
+.vd.mute { opacity: .5; }
+.vd-top { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.vd-pill { width: 7px; height: 7px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+.vd.pass .vd-pill { background: var(--green-lit); }
+.vd.fail .vd-pill { background: var(--terra-lit); }
+.vd-k { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
+.vd-v { font-family: var(--serif); font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: -0.4px; }
+.vd.pass .vd-v { color: var(--green-lit); }
+.vd.fail .vd-v { color: var(--terra-lit); }
+.vd-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+/* barre de liquidites */
+.liqbar { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 10px 13px 11px; flex-shrink: 0; }
+.liq-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 12px; }
+.liq-head .k { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
+.liq-track { display: flex; height: 22px; border-radius: 3px; overflow: hidden; background: var(--surface2); position: relative; }
+.liq-seg { position: relative; min-width: 2px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.liq-seg span { font-family: var(--mono); font-size: 8.5px; color: rgba(23,19,16,.85); white-space: nowrap; padding: 0 4px; }
+.liq-avail { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+.liq-avail::after {
+  content: attr(data-l); position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  font-family: var(--mono); font-size: 8.5px; color: var(--text); white-space: nowrap;
+}
+.liq-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; }
+.liq-lg { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.liq-lg i { width: 7px; height: 7px; border-radius: 1px; flex-shrink: 0; }
+
+/* onglets */
+.tabs { display: flex; gap: 0; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.tabs button {
+  padding: 7px 14px; border: none; background: none; cursor: pointer;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.3px; text-transform: uppercase;
+  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s;
+}
+.tabs button:hover { color: var(--text); }
+.tabs button.on { color: var(--gold); border-bottom-color: var(--gold); }
+
+.views { flex: 1; min-height: 0; position: relative; }
+.view { position: absolute; inset: 0; display: none; flex-direction: column; gap: 9px; overflow: hidden; }
+.view.on { display: flex; }
+
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.panel-h {
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--muted); padding: 9px 13px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+}
+
+/* graphique */
+.chart-wrap { flex: 1; min-height: 0; position: relative; padding: 8px 12px 6px; }
+.chart-wrap canvas { position: absolute; inset: 8px 12px 6px; }
+
+/* hypotheses dominantes */
+.assump { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; flex-shrink: 0; }
+.as-c { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 8px 11px; min-width: 0; }
+.as-k { font-family: var(--mono); font-size: 8px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-v { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+.as-s { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 2px; }
+
+/* heatmap */
+.hm-controls { display: flex; gap: 9px; align-items: center; padding: 9px 13px; flex-wrap: wrap; }
+.hm-controls label { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+select {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; color: var(--text);
+  font-family: var(--mono); font-size: 10px; padding: 4px 7px; outline: none; cursor: pointer;
+}
+select:focus { border-color: var(--gold); }
+.hm-wrap { flex: 1; min-height: 0; overflow: auto; padding: 0 13px 12px; }
+.hm { border-collapse: separate; border-spacing: 2px; width: 100%; }
+.hm th {
+  font-family: var(--mono); font-size: 8.5px; font-weight: 400; color: var(--muted);
+  padding: 3px 5px; white-space: nowrap; text-align: center;
+}
+.hm th.rowh { text-align: right; }
+.hm td {
+  font-family: var(--mono); font-size: 9.5px; text-align: center; padding: 7px 4px;
+  border-radius: 2px; white-space: nowrap; cursor: default; position: relative;
+}
+.hm td.gated { color: rgba(240,234,224,.55); }
+.hm-corner { font-family: var(--mono); font-size: 8px; color: var(--muted); text-align: right; padding-right: 6px; line-height: 1.3; }
+
+/* comparatif mensuel */
+.cmp { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cmp-col { display: flex; flex-direction: column; overflow: hidden; }
+.cmp-hd { padding: 9px 13px 7px; border-bottom: 1px solid var(--border); }
+.cmp-hd .t { font-family: var(--serif); font-size: 15px; font-weight: 600; }
+.cmp-hd .s { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 2px; }
+.cmp-rows { flex: 1; overflow-y: auto; padding: 3px 0; }
+.cmp-rows::-webkit-scrollbar { width: 3px; }
+.cmp-rows::-webkit-scrollbar-thumb { background: var(--border2); }
+.cmp-r { display: flex; justify-content: space-between; gap: 10px; padding: 5px 13px; font-size: 11.5px; font-weight: 300; }
+.cmp-r + .cmp-r { border-top: 1px solid var(--surface2); }
+.cmp-r .v { font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+.cmp-r.credit .v { color: var(--green-lit); }
+.cmp-r.fric .v { color: var(--gold); }
+.cmp-tot {
+  display: flex; justify-content: space-between; gap: 10px; padding: 9px 13px;
+  border-top: 1px solid var(--border); background: var(--surface2);
+}
+.cmp-tot .k { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); align-self: center; }
+.cmp-tot .v { font-family: var(--serif); font-size: 19px; font-weight: 800; }
+
+/* qualification */
+.qual { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-content: start; }
+.q-card { padding: 11px 13px 13px; }
+.q-t { font-family: var(--serif); font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.q-s { font-family: var(--mono); font-size: 8.5px; color: var(--muted); line-height: 1.5; margin-bottom: 11px; }
+.q-ratio { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+.q-rk { font-family: var(--mono); font-size: 9px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); }
+.q-rv { font-family: var(--serif); font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+.q-rv.pass { color: var(--green-lit); }
+.q-rv.fail { color: var(--terra-lit); }
+.q-bar { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; position: relative; margin-bottom: 4px; }
+.q-fill { height: 100%; border-radius: 3px; }
+.q-lim { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--text); }
+.q-note { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-bottom: 13px; }
+.q-flag {
+  grid-column: 1 / -1; padding: 10px 13px; border-radius: 4px;
+  background: rgba(184,146,74,.09); border: 1px solid var(--gold-dim);
+  font-family: var(--sans); font-size: 11.5px; font-weight: 300; line-height: 1.55;
+}
+.q-flag b { color: var(--gold); font-weight: 500; }
+.q-detail { grid-column: 1 / -1; }
+.q-dl { display: flex; justify-content: space-between; gap: 10px; padding: 5px 13px; font-size: 11.5px; font-weight: 300; }
+.q-dl + .q-dl { border-top: 1px solid var(--surface2); }
+.q-dl .v { font-family: var(--mono); font-size: 11px; }
+
+/* scenarios */
+.sc-bar { display: flex; gap: 8px; align-items: center; padding: 0 0 2px; flex-shrink: 0; }
+.pin-btn {
+  padding: 6px 12px; border: 1px dashed var(--border2); background: transparent; color: var(--muted);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase;
+  border-radius: 3px; cursor: pointer; transition: all .15s;
+}
+.pin-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.pin-btn:disabled { opacity: .4; cursor: not-allowed; }
+.sc-hint { font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+.sc-wrap { flex: 1; min-height: 0; overflow: auto; }
+table.sc { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+table.sc th, table.sc td { padding: 7px 11px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--surface2); }
+table.sc th:first-child, table.sc td:first-child { text-align: left; }
+table.sc thead th {
+  font-size: 8.5px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted);
+  font-weight: 400; background: var(--surface2); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 1;
+}
+table.sc tbody tr:hover { background: var(--surface2); }
+.sc-name { display: flex; align-items: center; gap: 7px; }
+.sc-x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 2px; }
+.sc-x:hover { color: var(--terra-lit); }
+.sc-empty { padding: 26px 13px; font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center; line-height: 1.7; }
+
+.pos { color: var(--green-lit); }
+.neg { color: var(--terra-lit); }
+.fric { color: var(--gold); }
+
+/* pied */
+.foot { font-family: var(--mono); font-size: 8px; color: var(--muted); text-align: center; flex-shrink: 0; line-height: 1.5; }
+
+/* ────────────────────────────── MOBILE ─────────────────────────────── */
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .app { height: auto; overflow: visible; }
+  .header { height: auto; min-height: 44px; padding: 8px 15px; flex-wrap: wrap; gap: 8px 12px; }
+  .hsep { display: none; }
+  .body { flex-direction: column; }
+  .left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; }
+  .right { padding: 13px 14px 22px; }
+  .verdicts { grid-template-columns: 1fr; }
+  .views { position: static; flex: none; }
+  .view { position: static; }
+  .view.on { display: flex; }
+  .chart-wrap { height: 260px; flex: none; }
+  .assump { grid-template-columns: 1fr 1fr; }
+  .cmp, .qual { grid-template-columns: 1fr; }
+  .cmp-col { max-height: none; }
+  .tabs { overflow-x: auto; }
+  .tabs button { white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>Acheter vs <em>Louer</em></h1>
+    <div class="hsep"></div>
+    <div class="hsub">Duplex &middot; Montr&eacute;al</div>
+    <div class="hspacer"></div>
+    <div class="boc off" id="boc">
+      <div class="dotlive"></div>
+      <span id="bocTxt">Taux directeur BdC&nbsp;: saisi</span>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- ══════════════════ RAIL DE SAISIE ══════════════════ -->
+    <div class="left">
+
+      <div>
+        <div class="lbl">L'immeuble</div>
+        <div class="grid2">
+          <div class="field" id="fPrice">
+            <label>Prix d'achat</label>
+            <div class="row"><input type="number" id="price" value="800000"><span>$</span></div>
+          </div>
+          <div class="field">
+            <label>&Eacute;valuation municipale</label>
+            <div class="row"><input type="number" id="assess" value="700000"><span>$</span></div>
+          </div>
+        </div>
+        <div class="field-note" id="priceWarn" hidden>
+          Le prix &eacute;gale le r&ocirc;le. Le r&ocirc;le a pour date de r&eacute;f&eacute;rence le 1<sup>er</sup> juillet 2024,
+          soit deux ans de retard. Il sert de plancher, jamais de prix.
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl">Financement</div>
+        <div class="mdf">
+          <div class="mdf-head">
+            <label for="downPct">Mise de fonds</label>
+            <div class="mdf-vals">
+              <span class="mdf-pct" id="downPctTxt"></span>
+              <span class="mdf-amt" id="downAmtTxt"></span>
+            </div>
+          </div>
+          <div class="mdf-track">
+            <input type="range" id="downPct" min="5" max="20" step="0.01" value="10">
+            <div class="mdf-floor" id="downFloor"></div>
+          </div>
+          <div class="mdf-scale">
+            <span>5&nbsp;%</span>
+            <button type="button" class="mdf-snap" id="downSnap">aller au plancher 5/10</button>
+            <span>20&nbsp;%</span>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:7px">
+          <div class="field">
+            <label>Taux hypoth&eacute;caire</label>
+            <div class="row"><input type="number" id="rate" value="4.5" step="0.05"><span>%</span></div>
+          </div>
+          <div class="field">
+            <label>Amortissement</label>
+            <div class="seg" id="amortSeg" style="margin-top:2px">
+              <button data-v="25" class="on">25 ans</button>
+              <button data-v="30">30 ans</button>
+            </div>
+          </div>
+        </div>
+        <div class="field-note" id="downNote"></div>
+        <div class="field-note" id="amortNote" hidden>
+          Le 30 ans sur pr&ecirc;t assur&eacute; n'est offert qu'aux premiers acheteurs ou pour une
+          construction neuve, et il ajoute une surprime de 0,20&nbsp;%.
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl">Liquidit&eacute;s mobilis&eacute;es</div>
+        <div class="env" id="envList"></div>
+        <div class="env-date" id="envDate">
+          La source part &agrave; z&eacute;ro, le d&eacute;p&ocirc;t est public. Charge tes soldes
+          par <b>Mes chiffres</b>, en bas du rail. Les enveloppes d&eacute;coch&eacute;es sont celles
+          qu'on ne devrait pas toucher&nbsp;: coussin de s&eacute;curit&eacute;, actif volatil,
+          ou fonds prot&eacute;g&eacute; par d&eacute;cision.
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl">Revenus du m&eacute;nage</div>
+        <div class="grid2">
+          <div class="field">
+            <label>Brut A</label>
+            <div class="row"><input type="number" id="incA" value="70000"><span>$</span></div>
+          </div>
+          <div class="field">
+            <label>Brut B</label>
+            <div class="row"><input type="number" id="incB" value="60000"><span>$</span></div>
+          </div>
+        </div>
+        <div style="margin-top:7px" class="toggle on" id="tgSelf">
+          <div class="tg-track"><div class="tg-knob"></div></div>
+          <div class="tg-lbl">Revenu A devient travailleur autonome le 16 octobre 2026</div>
+        </div>
+        <div style="margin-top:6px" class="toggle" id="tgQualA">
+          <div class="tg-track"><div class="tg-knob"></div></div>
+          <div class="tg-lbl">Revenu A consid&eacute;r&eacute; comme qualifiable malgr&eacute; tout</div>
+        </div>
+        <div class="field-note plain" id="margNote"></div>
+      </div>
+
+      <div>
+        <div class="lbl">Situation locative</div>
+        <div class="grid2">
+          <div class="field">
+            <label>Loyer actuel pay&eacute;</label>
+            <div class="row"><input type="number" id="rentNow" value="1200"><span>$/m</span></div>
+          </div>
+          <div class="field">
+            <label>Loyer per&ccedil;u &agrave; l'&eacute;tage</label>
+            <div class="row"><input type="number" id="rentGot" value="1800"><span>$/m</span></div>
+          </div>
+        </div>
+        <div class="field-note" id="marketNote"></div>
+      </div>
+
+      <div>
+        <div class="lbl">Choc de loyer</div>
+        <div class="toggle" id="tgShock">
+          <div class="tg-track"><div class="tg-knob"></div></div>
+          <div class="tg-lbl">Le loyer sous le march&eacute; dispara&icirc;t</div>
+        </div>
+        <div class="grid2" style="margin-top:7px">
+          <div class="field">
+            <label>&Agrave; l'ann&eacute;e</label>
+            <div class="row"><input type="number" id="shockYear" value="2"><span>e</span></div>
+          </div>
+          <div class="field">
+            <label>Loyer cible</label>
+            <div class="row"><input type="number" id="shockRent" value="1800"><span>$/m</span></div>
+          </div>
+        </div>
+        <div class="field-note plain">
+          Reprise de logement, travaux majeurs, ou vente de l'immeuble qui force un
+          d&eacute;m&eacute;nagement. C'est un des leviers qui font vraiment basculer le r&eacute;sultat.
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl">Horizon</div>
+        <div class="field">
+          <label>Comparaison sur</label>
+          <div class="row"><input type="number" id="horizon" value="10" min="1" max="30"><span>ans</span></div>
+        </div>
+      </div>
+
+      <details class="acc">
+        <summary>Hypoth&egrave;ses avanc&eacute;es</summary>
+        <div class="acc-body">
+
+          <div class="lbl">Co&ucirc;ts &agrave; la signature</div>
+          <div class="grid2">
+            <div class="field"><label>Notaire</label><div class="row"><input type="number" id="notary" value="3000"><span>$</span></div></div>
+            <div class="field"><label>Inspection</label><div class="row"><input type="number" id="inspect" value="900"><span>$</span></div></div>
+            <div class="field"><label>Ajust. de taxes</label><div class="row"><input type="number" id="adjust" value="1500"><span>$</span></div></div>
+            <div class="field"><label>&Eacute;valuation pr&ecirc;teur</label><div class="row"><input type="number" id="apprais" value="500"><span>$</span></div></div>
+          </div>
+
+          <div class="lbl">Co&ucirc;ts de d&eacute;tention</div>
+          <div class="grid2">
+            <div class="field"><label>Taxes muni. + scol.</label><div class="row"><input type="number" id="taxRate" value="0.9" step="0.05"><span>% &eacute;val.</span></div></div>
+            <div class="field"><label>Assurance</label><div class="row"><input type="number" id="insur" value="1400"><span>$/an</span></div></div>
+            <div class="field"><label>Entretien</label><div class="row"><input type="number" id="maint" value="1.0" step="0.1"><span>% b&acirc;ti</span></div></div>
+            <div class="field"><label>Hydro + chauffage</label><div class="row"><input type="number" id="energy" value="1800"><span>$/an</span></div></div>
+            <div class="field"><label>Frais de gestion</label><div class="row"><input type="number" id="mgmt" value="0"><span>$/an</span></div></div>
+            <div class="field"><label>Valeur du b&acirc;timent</label><div class="row"><input type="number" id="bldg" value="435000"><span>$</span></div></div>
+          </div>
+          <div class="field-note plain">
+            Le chauffage entre aussi dans l'ABD. La part du b&acirc;timent se lit sur le
+            r&ocirc;le d'&eacute;valuation, qui s&eacute;pare le terrain du b&acirc;ti&nbsp;: seul le
+            b&acirc;ti se d&eacute;pr&eacute;cie et porte l'entretien.
+          </div>
+
+          <div class="lbl">Location de l'&eacute;tage</div>
+          <div class="grid2">
+            <div class="field"><label>Indexation TAL</label><div class="row"><input type="number" id="talIdx" value="2.5" step="0.1"><span>%</span></div></div>
+            <div class="field"><label>Inoccupation</label><div class="row"><input type="number" id="vacancy" value="3" step="0.5"><span>%</span></div></div>
+            <div class="field"><label>Part locative</label><div class="row"><input type="number" id="rentShare" value="45" step="1"><span>%</span></div></div>
+            <div class="field"><label>Stationnement &eacute;conomis&eacute;</label><div class="row"><input type="number" id="parking" value="30"><span>$/m</span></div></div>
+          </div>
+          <div class="field-note">
+            La part locative &agrave; 45&nbsp;% est une <b>estimation &agrave; mesurer</b>. Elle tire dans
+            deux sens&nbsp;: plus basse elle r&eacute;duit les d&eacute;ductions annuelles, et elle
+            r&eacute;duit le gain en capital imposable &agrave; la revente. Le r&ocirc;le donne
+            195,1&nbsp;m&sup2; au total, ce qui ne suffit pas &agrave; trancher.
+          </div>
+
+          <div class="lbl">Sortie</div>
+          <div class="grid2">
+            <div class="field"><label>Appr&eacute;ciation</label><div class="row"><input type="number" id="apprec" value="3.0" step="0.1"><span>%/an</span></div></div>
+            <div class="field"><label>Commission</label><div class="row"><input type="number" id="commis" value="5" step="0.25"><span>%</span></div></div>
+            <div class="field"><label>Frais de vente</label><div class="row"><input type="number" id="sellFees" value="2000"><span>$</span></div></div>
+            <div class="field"><label>Inflation des co&ucirc;ts</label><div class="row"><input type="number" id="inflation" value="2.0" step="0.1"><span>%</span></div></div>
+          </div>
+          <div style="margin-top:2px" class="toggle" id="tgCCA">
+            <div class="tg-track"><div class="tg-knob"></div></div>
+            <div class="tg-lbl">Activer la d&eacute;duction pour amortissement (DPA)</div>
+          </div>
+          <div class="field-note" id="ccaNote" hidden>
+            La DPA reporte l'imp&ocirc;t, elle ne l'efface pas. &Agrave; la revente, la
+            <b>r&eacute;cup&eacute;ration d'amortissement</b> est pleinement imposable, et r&eacute;clamer
+            la DPA sur la partie locative peut fragiliser l'exemption de r&eacute;sidence
+            principale sur la partie occup&eacute;e. C'est de la friction diff&eacute;r&eacute;e.
+          </div>
+
+          <div class="lbl">C&ocirc;t&eacute; location</div>
+          <div class="grid2">
+            <div class="field"><label>Rendement placements</label><div class="row"><input type="number" id="retRate" value="6.5" step="0.1"><span>%</span></div></div>
+            <div class="field"><label>Part enregistr&eacute;e</label><div class="row"><input type="number" id="regShare" value="60" step="5"><span>%</span></div></div>
+            <div class="field"><label>Assurance locataire</label><div class="row"><input type="number" id="tenIns" value="33"><span>$/m</span></div></div>
+            <div class="field"><label>Taux marginal</label><div class="row"><input type="number" id="margOverride" value="" placeholder="auto" step="0.1"><span>%</span></div></div>
+            <div class="field"><label>Discipline d'investis.</label><div class="row"><input type="number" id="discipline" value="100" step="5"><span>%</span></div></div>
+          </div>
+          <div class="field-note">
+            La <b>discipline</b> est l'hypoth&egrave;se la plus fragile de toute comparaison
+            acheter contre louer&nbsp;: &agrave; 100&nbsp;%, le locataire investit r&eacute;ellement
+            chaque dollar d'&eacute;cart, tous les mois, sans y toucher. Baisse la pour voir ce que
+            vaut la location dans la vraie vie.
+          </div>
+          <div class="field-note plain">
+            Rendement nominal d'un portefeuille d'actions global &agrave; faibles frais, pas d'un CPG.
+            Le taux marginal se d&eacute;rive des bar&egrave;mes 2026 si le champ reste vide.
+          </div>
+
+          <div class="lbl">Qualification</div>
+          <div class="grid2">
+            <div class="field"><label>Seuil ABD</label><div class="row"><input type="number" id="gdsMax" value="39" step="1"><span>%</span></div></div>
+            <div class="field"><label>Seuil ATD</label><div class="row"><input type="number" id="tdsMax" value="44" step="1"><span>%</span></div></div>
+            <div class="field"><label>M&eacute;thode ajout</label><div class="row"><input type="number" id="addPct" value="50" step="5"><span>%</span></div></div>
+            <div class="field"><label>M&eacute;thode compens.</label><div class="row"><input type="number" id="offPct" value="80" step="5"><span>%</span></div></div>
+            <div class="field"><label>Solde de cartes</label><div class="row"><input type="number" id="cardBal" value="0"><span>$</span></div></div>
+            <div class="field"><label>Paiement min. retenu</label><div class="row"><input type="number" id="cardMin" value="3" step="0.5"><span>%/m</span></div></div>
+            <div class="field"><label>Plancher de r&eacute;sistance</label><div class="row"><input type="number" id="stressFloor" value="5.25" step="0.25"><span>%</span></div></div>
+            <div class="field"><label>Taux directeur BdC</label><div class="row"><input type="number" id="bocRate" value="2.25" step="0.25"><span>%</span></div></div>
+          </div>
+
+          <div class="lbl">Droits de mutation, Montr&eacute;al 2026</div>
+          <div class="grid2">
+            <div class="field"><label>Borne 1 &middot; 0,5 %</label><div class="row"><input type="number" id="dm1" value="62900"><span>$</span></div></div>
+            <div class="field"><label>Borne 2 &middot; 1,0 %</label><div class="row"><input type="number" id="dm2" value="315000"><span>$</span></div></div>
+            <div class="field"><label>Borne 3 &middot; 1,5 %</label><div class="row"><input type="number" id="dm3" value="552300"><span>$</span></div></div>
+            <div class="field"><label>Borne 4 &middot; 2,0 %</label><div class="row"><input type="number" id="dm4" value="1104700"><span>$</span></div></div>
+            <div class="field"><label>Borne 5 &middot; 2,5 %</label><div class="row"><input type="number" id="dm5" value="2136500"><span>$</span></div></div>
+            <div class="field"><label>Facteur comparatif</label><div class="row"><input type="number" id="compFactor" value="1.00" step="0.01"><span>&times;</span></div></div>
+          </div>
+          <div class="field-note plain">
+            Au del&agrave; de la borne 5&nbsp;: 3,5&nbsp;% jusqu'&agrave; 3&nbsp;113&nbsp;000&nbsp;$, puis
+            4&nbsp;%. La base est la plus &eacute;lev&eacute;e du prix pay&eacute; et de l'&eacute;valuation
+            multipli&eacute;e par le facteur comparatif. Bornes index&eacute;es chaque ann&eacute;e.
+          </div>
+
+        </div>
+      </details>
+
+      <div>
+        <div class="lbl">Mes chiffres</div>
+        <div class="io">
+          <button type="button" class="io-btn" id="importBtn">Importer un JSON</button>
+          <button type="button" class="io-btn" id="exportBtn">Exporter</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="field-note plain" id="ioNote">
+          Aucun solde n'est &eacute;crit dans la source ni conserv&eacute; entre deux visites&nbsp;:
+          l'outil n'utilise ni <code>localStorage</code> ni cookie. Garde ton JSON hors du
+          d&eacute;p&ocirc;t et recharge le quand tu ouvres l'outil.
+        </div>
+      </div>
+
+      <button type="button" class="reset" id="resetBtn">R&eacute;initialiser</button>
+    </div>
+
+    <!-- ══════════════════ ESPACE DE TRAVAIL ══════════════════ -->
+    <div class="right">
+
+      <div class="verdicts" id="verdicts"></div>
+
+      <div class="liqbar">
+        <div class="liq-head">
+          <div class="k">Liquidit&eacute;s requises &agrave; la signature</div>
+          <div class="k" id="liqGapK"></div>
+        </div>
+        <div class="liq-track" id="liqTrack"></div>
+        <div class="liq-legend" id="liqLegend"></div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button data-v="apercu" class="on">Aper&ccedil;u</button>
+        <button data-v="sensib">Sensibilit&eacute;</button>
+        <button data-v="mensuel">Mensuel</button>
+        <button data-v="qualif">Qualification</button>
+        <button data-v="scenar">Sc&eacute;narios</button>
+      </div>
+
+      <div class="views">
+
+        <!-- APERCU -->
+        <div class="view on" data-v="apercu">
+          <div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+            <div class="panel-h">
+              <span>Patrimoine net &middot; acheter contre louer</span>
+              <span id="crossTxt"></span>
+            </div>
+            <div class="chart-wrap"><canvas id="chart"></canvas></div>
+          </div>
+          <div class="assump" id="assump"></div>
+        </div>
+
+        <!-- SENSIBILITE -->
+        <div class="view" data-v="sensib">
+          <div class="panel" style="flex:1;min-height:0;display:flex;flex-direction:column">
+            <div class="hm-controls">
+              <label for="axX">Axe horizontal</label>
+              <select id="axX"></select>
+              <label for="axY">Axe vertical</label>
+              <select id="axY"></select>
+              <span class="sc-hint" id="hmHint"></span>
+            </div>
+            <div class="hm-wrap"><table class="hm" id="hm"></table></div>
+          </div>
+        </div>
+
+        <!-- MENSUEL -->
+        <div class="view" data-v="mensuel">
+          <div class="cmp">
+            <div class="panel cmp-col" id="cmpBuy"></div>
+            <div class="panel cmp-col" id="cmpRent"></div>
+          </div>
+          <div class="panel" style="flex-shrink:0">
+            <div class="cmp-tot" style="border-top:none;background:transparent">
+              <div class="k">&Eacute;cart net mensuel</div>
+              <div class="v" id="cmpDelta"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUALIFICATION -->
+        <div class="view" data-v="qualif">
+          <div class="qual" id="qual"></div>
+        </div>
+
+        <!-- SCENARIOS -->
+        <div class="view" data-v="scenar">
+          <div class="sc-bar">
+            <button class="pin-btn" id="pinBtn">&Eacute;pingler la configuration actuelle</button>
+            <span class="sc-hint" id="pinHint"></span>
+          </div>
+          <div class="panel sc-wrap" id="scWrap"></div>
+        </div>
+
+      </div>
+
+      <div class="foot" id="foot"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CONSTANTES REGLEMENTAIRES
+   Chaque bloc nomme sa source et sa date. A revoir quand les seuils bougent.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+// Bareme de prime SCHL, 1 a 2 logements avec proprietaire occupant.
+// Source : SCHL, tableau des primes d'assurance pret hypothecaire, en vigueur 2026.
+const SCHL_BANDS = [
+  { ltv: 0.65, rate: 0.0060 },
+  { ltv: 0.75, rate: 0.0170 },
+  { ltv: 0.80, rate: 0.0240 },
+  { ltv: 0.85, rate: 0.0280 },
+  { ltv: 0.90, rate: 0.0310 },
+  { ltv: 0.95, rate: 0.0400 }
+];
+const SCHL_AMORT_SURCHARGE = 0.0020;  // surprime amortissement 30 ans sur pret assure
+const QST = 0.09975;                  // TVQ sur la prime, payable comptant. Revenu Quebec, 2026.
+
+// Paliers d'imposition 2026.
+// Federal : indexation 2,0 %, taux du premier palier ramene a 14 %. Source : ARC, 2026.
+const FED_2026 = [
+  { upTo:  58523, rate: 0.140 },
+  { upTo: 117045, rate: 0.205 },
+  { upTo: 181440, rate: 0.260 },
+  { upTo: 258482, rate: 0.290 },
+  { upTo: Infinity, rate: 0.330 }
+];
+// Quebec : indexation 2,05 %. Source : ministere des Finances du Quebec, novembre 2025.
+const QC_2026 = [
+  { upTo:  54345, rate: 0.1400 },
+  { upTo: 108680, rate: 0.1900 },
+  { upTo: 132245, rate: 0.2400 },
+  { upTo: Infinity, rate: 0.2575 }
+];
+const QC_ABATEMENT = 0.165;   // abattement de 16,5 % de l'impot federal pour les residents du Quebec
+const CAP_GAIN_INCL = 0.50;   // taux d'inclusion du gain en capital
+
+// Serie du taux directeur, API Valet de la Banque du Canada.
+const BOC_URL = 'https://www.bankofcanada.ca/valet/observations/V39079/json?recent=1';
+
+/* ═══════════════════════════════ ETAT ═══════════════════════════════ */
+
+// Les soldes partent a zero dans la source : ce depot est public. Les vrais
+// chiffres se chargent par le panneau « Mes chiffres », depuis un JSON garde
+// hors depot. Meme patron que quote-builder.
+const ENVELOPES = [
+  { id:'celiappA', nom:'CELIAPP A',        v:0, on:true,  note:'Retrait libre d’impôt' },
+  { id:'celiappB', nom:'CELIAPP B',        v:0, on:true,  note:'Retrait libre d’impôt' },
+  { id:'reerA',    nom:'REER A (RAP)',     v:0, on:true,  note:'Libre d’impôt, remboursable sur 15 ans' },
+  { id:'reerB',    nom:'REER employeur B', v:0, on:false, note:'Admissibilité RAP incertaine' },
+  { id:'urgA',     nom:'Fonds d’urgence A', v:0, on:false, note:'Coussin de sécurité' },
+  { id:'urgB',     nom:'Fonds d’urgence B', v:0, on:false, note:'Coussin de sécurité' },
+  { id:'crypto',   nom:'Crypto',           v:0, on:false, note:'Gain en capital imposable' },
+  { id:'mariage',  nom:'Fonds mariage',    v:0, on:false, note:'Protégé par décision', lock:true },
+  { id:'celi',     nom:'CELI',             v:0, on:false, note:'' }
+];
+
+const FIELDS = ['price','assess','downPct','rate','incA','incB','rentNow','rentGot','shockYear',
+  'shockRent','horizon','notary','inspect','adjust','apprais','taxRate','insur','maint','energy',
+  'mgmt','bldg','talIdx','vacancy','rentShare','parking','apprec','commis','sellFees','inflation',
+  'retRate','regShare','tenIns','margOverride','discipline','gdsMax','tdsMax','addPct','offPct','cardBal',
+  'cardMin','stressFloor','bocRate','dm1','dm2','dm3','dm4','dm5','compFactor'];
+
+const DEFAULTS = {};
+let envs = ENVELOPES.map(e => ({ ...e }));
+let amortYears = 25;
+let flags = { self: true, qualA: false, shock: false, cca: false };
+let pinned = [];
+let chart = null;
+let view = 'apercu';
+let IO_NOTE = '';
+
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+const raw = id => $(id).value.trim();
+
+/* ═══════════════════════════ FORMATAGE ═══════════════════════════════
+   Format quebecois : espace insecable etroite (U+202F) en separateur de
+   milliers, virgule decimale, symbole apres le nombre. On normalise a la
+   main plutot que de dependre de toLocaleString, dont le separateur varie
+   d'un navigateur a l'autre. */
+const NBSP = ' ';
+
+function group(intStr) {
+  return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+}
+function money(v, dec) {
+  dec = dec || 0;
+  const neg = v < 0;
+  const a = Math.abs(v).toFixed(dec);
+  const parts = a.split('.');
+  let s = group(parts[0]);
+  if (parts[1]) s += ',' + parts[1];
+  return (neg ? '−' : '') + s + NBSP + '$';
+}
+function moneyK(v) {
+  const neg = v < 0, a = Math.abs(v);
+  if (a >= 1e6) return (neg ? '−' : '') + (a / 1e6).toFixed(2).replace('.', ',') + NBSP + 'M$';
+  if (a >= 1e4) return (neg ? '−' : '') + Math.round(a / 1e3) + NBSP + 'k$';
+  return money(v);
+}
+function pct(v, dec) {
+  dec = dec === undefined ? 1 : dec;
+  return v.toFixed(dec).replace('.', ',') + NBSP + '%';
+}
+
+/* ═══════════════════════ FONCTIONS FINANCIERES ═══════════════════════ */
+
+// Taux mensuel effectif a composition semi annuelle, convention canadienne.
+function monthlyRate(annual) {
+  return Math.pow(1 + annual / 2, 1 / 6) - 1;
+}
+
+function payment(principal, annual, years) {
+  if (principal <= 0) return 0;
+  const r = monthlyRate(annual), n = years * 12;
+  if (r <= 0) return principal / n;
+  return principal * r / (1 - Math.pow(1 + r, -n));
+}
+
+// Prime SCHL par bande de rapport pret valeur. Aucune prime a 20 % de mise de fonds ou plus.
+function schlRate(ltv, longAmort) {
+  if (ltv <= 0.80) return 0;
+  const band = SCHL_BANDS.find(b => ltv <= b.ltv + 1e-9);
+  if (!band) return 0;                       // au dela de 95 % le pret n'est pas assurable
+  return band.rate + (longAmort ? SCHL_AMORT_SURCHARGE : 0);
+}
+
+// Droits de mutation par tranches. Base : la plus elevee du prix et de l'evaluation
+// multipliee par le facteur comparatif. Source : Ville de Montreal, bareme 2026.
+function transferDuty(base, b) {
+  const bands = [
+    [b.dm1, 0.005], [b.dm2, 0.010], [b.dm3, 0.015],
+    [b.dm4, 0.020], [b.dm5, 0.025], [3113000, 0.035], [Infinity, 0.040]
+  ];
+  let duty = 0, prev = 0;
+  for (const [cap, r] of bands) {
+    if (base <= prev) break;
+    duty += (Math.min(base, cap) - prev) * r;
+    prev = cap;
+  }
+  return duty;
+}
+
+// Taux marginal combine federal + Quebec, abattement de 16,5 % applique a l'impot federal.
+function marginalRate(income) {
+  const findRate = (table, inc) => {
+    let prev = 0;
+    for (const b of table) { if (inc <= b.upTo) return b.rate; prev = b.upTo; }
+    return table[table.length - 1].rate;
+  };
+  const fed = findRate(FED_2026, income) * (1 - QC_ABATEMENT);
+  const qc  = findRate(QC_2026, income);
+  return fed + qc;
+}
+
+/* ═══════════════════════════ LE MODELE ═══════════════════════════════ */
+
+function readState() {
+  const s = {};
+  FIELDS.forEach(f => { s[f] = num(f); });
+  s.margOverrideRaw = raw('margOverride');
+  s.amortYears = amortYears;
+  s.flags = { ...flags };
+  s.envs = envs.map(e => ({ ...e }));
+  return s;
+}
+
+function compute(s) {
+  const price = s.price, assess = s.assess;
+  const out = {};
+
+  /* ── 1. Acquisition ────────────────────────────────────────────────── */
+  const minDown = price <= 500000
+    ? price * 0.05
+    : 500000 * 0.05 + (price - 500000) * 0.10;   // regle 5/10, proprietaire occupant, 1 a 2 logements
+  // La mise de fonds est saisie en pourcentage du prix, jamais en dollars :
+  // c'est le pourcentage qui pilote le rapport pret valeur et donc la prime.
+  const downPct = Math.min(20, Math.max(5, s.downPct));
+  const down = price * downPct / 100;
+  const minDownPct = price > 0 ? minDown / price * 100 : 0;
+  const loanBase = Math.max(0, price - down);
+  const ltv = price > 0 ? loanBase / price : 0;
+  const longAmort = s.amortYears > 25;
+  const insured = ltv > 0.80;
+  const premRate = schlRate(ltv, longAmort);
+  const premium = loanBase * premRate;
+  const qstOnPrem = premium * QST;                // non financable, payable comptant
+  const loan = loanBase + premium;                // la prime est ajoutee au capital
+
+  const dutyBase = Math.max(price, assess * s.compFactor);
+  const duty = transferDuty(dutyBase, s);
+  const otherClosing = s.notary + s.inspect + s.adjust + s.apprais;
+
+  const cashNeeded = down + qstOnPrem + duty + otherClosing;
+  const envTotal = s.envs.reduce((a, e) => a + (e.on ? e.v : 0), 0);
+  const cashAvail = envTotal - s.cardBal;         // les cartes doivent etre effacees avant la demande
+  const cashGap = cashAvail - cashNeeded;
+
+  out.acq = { minDown, minDownPct, downPct, down, ltv, insured, premRate, premium, qstOnPrem, loan, loanBase,
+              dutyBase, duty, otherClosing, cashNeeded, envTotal, cashAvail, cashGap,
+              belowMin: down < minDown - 0.5, notInsurable: ltv > 0.95 };
+
+  /* ── 2. Qualification, au taux de resistance ───────────────────────── */
+  const stress = Math.max(s.stressFloor / 100, s.rate / 100 + 0.02);
+  const pmtStress = payment(loan, stress, s.amortYears);
+  const heatMo = s.energy / 12;
+  const taxMo = assess * (s.taxRate / 100) / 12;
+  const rentMo = s.rentGot;
+
+  const incQualA = (!s.flags.self || s.flags.qualA) ? s.incA : 0;
+  const grossMo = (incQualA + s.incB) / 12;
+  const cardPmt = s.cardBal * (s.cardMin / 100);
+
+  const housing = pmtStress + taxMo + heatMo;
+  const q = {};
+  // Methode 1, ajout au revenu : une part des loyers bruts s'ajoute au revenu.
+  q.addIncome = grossMo + rentMo * (s.addPct / 100);
+  q.gdsAdd = q.addIncome > 0 ? housing / q.addIncome * 100 : Infinity;
+  q.tdsAdd = q.addIncome > 0 ? (housing + cardPmt) / q.addIncome * 100 : Infinity;
+  // Methode 2, compensation : une part des loyers bruts se soustrait du cout de logement.
+  q.offHousing = housing - rentMo * (s.offPct / 100);
+  q.gdsOff = grossMo > 0 ? q.offHousing / grossMo * 100 : Infinity;
+  q.tdsOff = grossMo > 0 ? (q.offHousing + cardPmt) / grossMo * 100 : Infinity;
+
+  q.passAdd = q.gdsAdd <= s.gdsMax && q.tdsAdd <= s.tdsMax;
+  q.passOff = q.gdsOff <= s.gdsMax && q.tdsOff <= s.tdsMax;
+  q.pass = (q.passAdd || q.passOff) && grossMo > 0 && !out.acq.notInsurable;
+  q.stress = stress; q.pmtStress = pmtStress; q.housing = housing;
+  q.taxMo = taxMo; q.heatMo = heatMo; q.cardPmt = cardPmt; q.grossMo = grossMo;
+  q.selfBlocked = s.flags.self && !s.flags.qualA;
+  out.qual = q;
+
+  /* ── 3. Taux marginal ──────────────────────────────────────────────── */
+  // Derive des baremes 2026 sur le revenu le plus eleve du menage, sauf saisie manuelle.
+  const marg = s.margOverrideRaw !== ''
+    ? s.margOverride / 100
+    : marginalRate(Math.max(s.incA, s.incB));
+  out.marg = marg;
+  out.margDerived = s.margOverrideRaw === '';
+
+  /* ── 4. Projection annuelle ────────────────────────────────────────── */
+  const N = 30;
+  const pmt = payment(loan, s.rate / 100, s.amortYears);
+  const mr = monthlyRate(s.rate / 100);
+  const appr = s.apprec / 100, infl = s.inflation / 100, tal = s.talIdx / 100;
+  const ret = s.retRate / 100, regS = s.regShare / 100, disc = s.discipline / 100;
+  const share = s.rentShare / 100, vac = s.vacancy / 100;
+
+  // Les deux cotes partent du meme pot : l'acheteur en depense le comptant requis,
+  // le locataire investit tout. Sans cette symetrie la comparaison est faussee.
+  const pot0 = Math.max(out.acq.cashAvail, out.acq.cashNeeded);
+
+  let bal = loan;
+  let buyReg = (pot0 - out.acq.cashNeeded) * regS, buyNon = (pot0 - out.acq.cashNeeded) * (1 - regS);
+  let buyNonBook = buyNon;
+  let rentReg = pot0 * regS, rentNon = pot0 * (1 - regS);
+  let rentNonBook = rentNon;
+
+  const years = [], buyNW = [], rentNW = [], flows = [];
+  let rentPaidMo = s.rentNow;
+
+  for (let y = 1; y <= N; y++) {
+    // amortissement de l'annee
+    let interest = 0, principal = 0;
+    for (let m = 0; m < 12; m++) {
+      if (bal <= 0) break;
+      const i = bal * mr;
+      const p = Math.min(pmt - i, bal);
+      interest += i; principal += p; bal -= p;
+    }
+    const debtService = interest + principal;
+
+    const value    = price * Math.pow(1 + appr, y);
+    const taxes    = assess * (s.taxRate / 100) * Math.pow(1 + appr, y - 1);
+    const insurC   = s.insur * Math.pow(1 + infl, y - 1);
+    const maintC   = s.bldg * (s.maint / 100) * Math.pow(1 + appr, y - 1);
+    const energyC  = s.energy * Math.pow(1 + infl, y - 1);
+    const mgmtC    = s.mgmt * Math.pow(1 + infl, y - 1);
+    const rentRecv = s.rentGot * 12 * (1 - vac) * Math.pow(1 + tal, y - 1);
+
+    // Revenu locatif net imposable : loyers moins la part locative des depenses deductibles.
+    const deduct   = share * (interest + taxes + insurC + maintC);
+    const taxable  = rentRecv - deduct;
+    const rentTax  = taxable * marg;   // une perte locative reste deductible des autres revenus
+
+    const buyOut = debtService + taxes + insurC + maintC + energyC + mgmtC - rentRecv + rentTax;
+
+    // cote location : loyer paye, avec choc eventuel
+    if (y > 1) rentPaidMo *= (1 + tal);
+    if (s.flags.shock && y === Math.max(1, Math.round(s.shockYear))) rentPaidMo = s.shockRent;
+    const rentOut = rentPaidMo * 12 + s.tenIns * 12 + s.parking * 12;
+
+    const diff = buyOut - rentOut;   // positif : acheter coute plus cher cette annee la
+
+    // croissance des portefeuilles, puis versement du differentiel du cote le moins cher
+    buyReg *= (1 + ret); buyNon *= (1 + ret);
+    rentReg *= (1 + ret); rentNon *= (1 + ret);
+    const inv = Math.abs(diff) * disc;   // discipline : la part de l'ecart reellement investie
+    if (diff > 0) { rentReg += inv * regS; rentNon += inv * (1 - regS); rentNonBook += inv * (1 - regS); }
+    else          { buyReg  += inv * regS; buyNon  += inv * (1 - regS); buyNonBook  += inv * (1 - regS); }
+
+    // valeur de sortie du cote achat
+    const netSale  = value * (1 - s.commis / 100) - s.sellFees;
+    const gain     = Math.max(0, netSale - price);
+    // L'exemption de residence principale ne couvre que la partie occupee.
+    // Le gain sur la part locative est imposable a 50 % d'inclusion.
+    const gainTax  = gain * share * CAP_GAIN_INCL * marg;
+    const buyPortTax = Math.max(0, buyNon - buyNonBook) * CAP_GAIN_INCL * marg;
+    const buyWorth = netSale - bal - gainTax + buyReg + buyNon - buyPortTax;
+
+    const rentPortTax = Math.max(0, rentNon - rentNonBook) * CAP_GAIN_INCL * marg;
+    const rentWorth = rentReg + rentNon - rentPortTax;
+
+    years.push(y); buyNW.push(buyWorth); rentNW.push(rentWorth);
+    flows.push({ y, interest, principal, taxes, insurC, maintC, energyC, mgmtC,
+                 rentRecv, rentTax, buyOut, rentOut, diff, value, bal, rentPaidMo });
+  }
+
+  out.proj = { years, buyNW, rentNW, flows, pmt, pot0 };
+
+  // croisement : premiere annee ou acheter passe devant
+  let cross = null;
+  for (let i = 0; i < N; i++) if (buyNW[i] > rentNW[i]) { cross = i + 1; break; }
+  out.cross = cross;
+
+  const h = Math.min(N, Math.max(1, Math.round(s.horizon)));
+  out.h = h;
+  out.advantage = buyNW[h - 1] - rentNW[h - 1];
+
+  /* ── 5. Comparatif mensuel, annee 1 ────────────────────────────────── */
+  const f = flows[0];
+  out.monthly = {
+    buy: [
+      { k: 'Capital', v: f.principal / 12, cls: 'credit' },
+      { k: 'Intérêts', v: f.interest / 12 },
+      { k: 'Taxes muni. et scol.', v: f.taxes / 12 },
+      { k: 'Assurance', v: f.insurC / 12 },
+      { k: 'Entretien et réserve', v: f.maintC / 12 },
+      { k: 'Hydro et chauffage', v: f.energyC / 12 },
+      { k: 'Gestion', v: f.mgmtC / 12 },
+      { k: 'Loyer perçu', v: -f.rentRecv / 12, cls: 'credit' },
+      { k: 'Impôt sur revenu locatif', v: f.rentTax / 12, cls: f.rentTax >= 0 ? 'fric' : 'credit' }
+    ],
+    rent: [
+      { k: 'Loyer', v: f.rentPaidMo },
+      { k: 'Assurance locataire', v: s.tenIns },
+      { k: 'Stationnement', v: s.parking }
+    ],
+    buyTot: f.buyOut / 12,
+    rentTot: f.rentOut / 12,
+    delta: f.diff / 12
+  };
+
+  /* ── 6. Regle du 5 %, repere secondaire (Ben Felix, PWL Capital) ───── */
+  const unrecoverable = price * 0.01 + price * 0.01 + price * 0.03;
+  out.rule5 = { annual: unrecoverable, monthly: unrecoverable / 12,
+                rentAnnual: s.rentNow * 12, favor: unrecoverable > s.rentNow * 12 ? 'louer' : 'acheter' };
+
+  out.marketRatio = s.rentGot > 0 ? s.rentNow / s.rentGot : 0;
+  return out;
+}
+
+/* ═══════════════════════════════ RENDU ═══════════════════════════════ */
+
+function renderEnvelopes() {
+  const el = $('envList');
+  el.innerHTML = envs.map((e, i) => `
+    <div class="env-row ${e.on ? 'on' : ''} ${e.lock ? 'locked' : ''}" data-i="${i}" title="${e.note}">
+      <div class="cb">✓</div>
+      <div class="env-name">${e.nom}</div>
+      <input class="env-in" type="number" value="${e.v}" data-i="${i}">
+      <div class="env-amt">$</div>
+    </div>`).join('') + `
+    <div class="env-foot"><div class="k">Total mobilis&eacute;</div><div class="v" id="envTot"></div></div>`;
+
+  el.querySelectorAll('.env-row').forEach(r => {
+    r.addEventListener('click', ev => {
+      if (ev.target.classList.contains('env-in')) return;
+      const i = +r.dataset.i;
+      if (envs[i].lock) return;
+      envs[i].on = !envs[i].on;
+      renderEnvelopes(); run();
+    });
+  });
+  el.querySelectorAll('.env-in').forEach(inp => {
+    inp.addEventListener('input', () => { envs[+inp.dataset.i].v = parseFloat(inp.value) || 0; run(); });
+    inp.addEventListener('click', e => e.stopPropagation());
+  });
+}
+
+function renderVerdicts(r) {
+  const a = r.acq, q = r.qual;
+  const cashPass = a.cashGap >= 0;
+  const advPass = r.advantage > 0;
+  const gated = !cashPass || !q.pass;
+
+  $('verdicts').innerHTML = `
+    <div class="vd ${cashPass ? 'pass' : 'fail'}">
+      <div class="vd-top"><div class="vd-pill"></div><div class="vd-k">Comptant</div></div>
+      <div class="vd-v">${cashPass ? 'Il reste ' + moneyK(a.cashGap) : 'Il manque ' + moneyK(-a.cashGap)}</div>
+      <div class="vd-sub">${money(a.cashAvail)} mobilis&eacute;s contre ${money(a.cashNeeded)} requis</div>
+    </div>
+    <div class="vd ${q.pass ? 'pass' : 'fail'}">
+      <div class="vd-top"><div class="vd-pill"></div><div class="vd-k">Qualification</div></div>
+      <div class="vd-v">${q.pass ? 'Passe' : 'Bloqué'}</div>
+      <div class="vd-sub">${q.selfBlocked
+        ? 'Revenu A non qualifiable, travailleur autonome'
+        : 'ABD ' + pct(Math.min(q.gdsAdd, q.gdsOff)) + ' au mieux, seuil ' + pct(numOr(39, 'gdsMax'), 0)}</div>
+    </div>
+    <div class="vd ${gated ? 'mute' : (advPass ? 'pass' : 'fail')}">
+      <div class="vd-top"><div class="vd-pill"></div><div class="vd-k">Avantage &agrave; ${r.h} ans</div></div>
+      <div class="vd-v">${advPass ? 'Acheter ' : 'Louer '}${moneyK(Math.abs(r.advantage))}</div>
+      <div class="vd-sub">${gated
+        ? 'Gris&eacute; : ' + (!cashPass ? 'le comptant manque de ' + moneyK(-a.cashGap) : 'le prêt ne qualifie pas')
+        : 'Patrimoine net, apr&egrave;s impôt de sortie'}</div>
+    </div>`;
+}
+
+function numOr(d, id) { const v = parseFloat($(id).value); return isFinite(v) ? v : d; }
+
+function renderLiq(r) {
+  const a = r.acq;
+  const segs = [
+    { k: 'Mise de fonds',   v: a.down,         c: 'var(--green)' },
+    { k: 'Droits de mutation', v: a.duty,      c: 'var(--gold)' },
+    { k: 'TVQ sur prime SCHL', v: a.qstOnPrem, c: 'var(--gold-dim)' },
+    { k: 'Notaire',         v: numOr(0,'notary'),  c: '#6E5A44' },
+    { k: 'Inspection',      v: numOr(0,'inspect'), c: '#5C4E3E' },
+    { k: 'Ajustements',     v: numOr(0,'adjust'),  c: '#4E4336' },
+    { k: 'Évaluation', v: numOr(0,'apprais'), c: '#403830' }
+  ].filter(x => x.v > 0);
+
+  const scale = Math.max(a.cashNeeded, a.cashAvail) || 1;
+  $('liqTrack').innerHTML = segs.map(x => {
+    const w = x.v / scale * 100;
+    return `<div class="liq-seg" style="width:${w}%;background:${x.c}" title="${x.k} : ${money(x.v)}">
+      ${w > 9 ? '<span>' + moneyK(x.v) + '</span>' : ''}</div>`;
+  }).join('') + `<div class="liq-avail" style="left:${a.cashAvail / scale * 100}%" data-l="disponible ${moneyK(a.cashAvail)}"></div>`;
+
+  $('liqLegend').innerHTML = segs.map(x =>
+    `<div class="liq-lg"><i style="background:${x.c}"></i>${x.k} ${money(x.v)}</div>`).join('');
+
+  const gap = a.cashGap;
+  $('liqGapK').innerHTML = `<span class="${gap >= 0 ? 'pos' : 'neg'}" style="font-family:var(--serif);font-size:17px;font-weight:800">
+    ${gap >= 0 ? '+' : ''}${money(gap)}</span>`;
+}
+
+function renderChart(r) {
+  $('crossTxt').textContent = r.cross
+    ? 'Acheter passe devant à l’année ' + r.cross
+    : 'Acheter ne passe jamais devant sur 30 ans';
+
+  // Chart.js est vendorise, mais s'il manque le reste de l'outil doit continuer
+  // de fonctionner : le graphique est un affichage, pas le modele.
+  if (typeof Chart === 'undefined') {
+    $('chart').insertAdjacentHTML('afterend',
+      '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'
+      + 'font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;line-height:1.7">'
+      + 'Graphique indisponible&nbsp;: vendor/chart.umd.min.js n’a pas chargé.<br>'
+      + 'Les chiffres et les trois verdicts restent valides.</div>');
+    return;
+  }
+
+  const ctx = $('chart').getContext('2d');
+  const cross = r.cross;
+  const data = {
+    labels: r.proj.years,
+    datasets: [
+      { label: 'Acheter', data: r.proj.buyNW, borderColor: '#7FBBA4', backgroundColor: 'rgba(46,93,79,.12)',
+        borderWidth: 2, pointRadius: 0, tension: .25, fill: true },
+      { label: 'Louer', data: r.proj.rentNW, borderColor: '#B8924A', backgroundColor: 'transparent',
+        borderWidth: 2, pointRadius: 0, tension: .25, borderDash: [5, 3] }
+    ]
+  };
+  const opts = {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 220 },
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { labels: { color: '#968B7C', font: { family: 'DM Mono', size: 10 }, boxWidth: 18, boxHeight: 2 } },
+      tooltip: {
+        backgroundColor: '#272019', borderColor: '#4A4034', borderWidth: 1,
+        titleFont: { family: 'DM Mono', size: 10 }, bodyFont: { family: 'DM Mono', size: 11 },
+        titleColor: '#968B7C', bodyColor: '#F0EAE0', padding: 9,
+        callbacks: {
+          title: it => 'Année ' + it[0].label,
+          label: it => it.dataset.label + ' : ' + money(it.raw)
+        }
+      },
+      annotationLine: {}
+    },
+    scales: {
+      x: { grid: { color: '#272019' }, ticks: { color: '#968B7C', font: { family: 'DM Mono', size: 9 }, maxTicksLimit: 12 } },
+      y: { grid: { color: '#272019' }, ticks: { color: '#968B7C', font: { family: 'DM Mono', size: 9 },
+           callback: v => moneyK(v) } }
+    }
+  };
+
+  // Marqueur de croisement, dessine en plugin pour eviter une seconde librairie.
+  const crossPlugin = {
+    id: 'crossMark',
+    afterDatasetsDraw(c) {
+      if (!cross) return;
+      const x = c.scales.x.getPixelForValue(cross - 1);
+      const y = c.scales.y.getPixelForValue(r.proj.buyNW[cross - 1]);
+      const g = c.ctx;
+      g.save();
+      g.strokeStyle = '#B8924A'; g.lineWidth = 1; g.setLineDash([2, 3]);
+      g.beginPath(); g.moveTo(x, c.chartArea.top); g.lineTo(x, c.chartArea.bottom); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#B8924A'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+      g.font = '500 10px "DM Mono", monospace'; g.fillStyle = '#B8924A';
+      const t = 'croisement, année ' + cross;
+      const w = g.measureText(t).width;
+      g.fillText(t, Math.min(x + 7, c.chartArea.right - w - 2), c.chartArea.top + 12);
+      g.restore();
+    }
+  };
+
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, { type: 'line', data, options: opts, plugins: [crossPlugin] });
+}
+
+function renderAssump(r) {
+  const s = readState();
+  $('assump').innerHTML = `
+    <div class="as-c"><div class="as-k">Appr&eacute;ciation</div><div class="as-v">${pct(s.apprec)}</div>
+      <div class="as-s">par an, sur ${r.h} ans</div></div>
+    <div class="as-c"><div class="as-k">Rendement placements</div><div class="as-v">${pct(s.retRate)}</div>
+      <div class="as-s">${s.regShare}&nbsp;% enregistr&eacute;</div></div>
+    <div class="as-c"><div class="as-k">Loyer per&ccedil;u</div><div class="as-v">${money(s.rentGot)}</div>
+      <div class="as-s">index&eacute; ${pct(s.talIdx)}, vacance ${pct(s.vacancy, 0)}</div></div>
+    <div class="as-c"><div class="as-k">Discipline d'investis.</div>
+      <div class="as-v ${s.discipline >= 100 ? 'fric' : ''}">${pct(s.discipline, 0)}</div>
+      <div class="as-s">de l'&eacute;cart r&eacute;ellement plac&eacute;</div></div>
+    <div class="as-c"><div class="as-k">R&egrave;gle du 5&nbsp;%</div>
+      <div class="as-v ${r.rule5.favor === 'louer' ? 'fric' : 'pos'}">${money(r.rule5.monthly)}</div>
+      <div class="as-s">co&ucirc;ts non r&eacute;cup&eacute;rables, contre ${money(s.rentNow)} de loyer</div></div>`;
+}
+
+/* ── grille de sensibilite, en CSS grid : Chart.js 4 n'a pas de controleur
+      matrice et le brief interdit une seconde librairie ── */
+const AXES = {
+  price:    { lbl: 'Prix d’achat',    id: 'price',   fmt: v => moneyK(v),  span: [-0.15, 0.15] },
+  downPct:  { lbl: 'Mise de fonds',        id: 'downPct', fmt: v => pct(v, 1),  abs: [5, 7.5, 10, 12.5, 15, 17.5, 20] },
+  rentGot:  { lbl: 'Loyer perçu',     id: 'rentGot', fmt: v => money(v),   span: [-0.25, 0.25] },
+  rate:     { lbl: 'Taux hypoth.',         id: 'rate',    fmt: v => pct(v),     span: [-0.45, 0.55] },
+  apprec:   { lbl: 'Appréciation',    id: 'apprec',  fmt: v => pct(v),     span: [-0.8, 1.0] },
+  retRate:  { lbl: 'Rendement plac.',      id: 'retRate', fmt: v => pct(v),     span: [-0.5, 0.5] },
+  horizon:  { lbl: 'Horizon',              id: 'horizon', fmt: v => v + ' ans', span: [-0.7, 2.0] }
+};
+const STEPS = 7;
+
+function axisValues(key, base) {
+  const a = AXES[key];
+  if (a.abs) return a.abs;          // axe a valeurs absolues, cas de la mise de fonds
+  const out = [];
+  for (let i = 0; i < STEPS; i++) {
+    const t = a.span[0] + (a.span[1] - a.span[0]) * i / (STEPS - 1);
+    let v = base * (1 + t);
+    if (key === 'horizon') v = Math.max(1, Math.min(30, Math.round(v)));
+    else if (key === 'price') v = Math.round(v / 5000) * 5000;
+    else if (key === 'rentGot') v = Math.round(v / 25) * 25;
+    else v = Math.round(v * 10) / 10;
+    out.push(v);
+  }
+  return [...new Set(out)];
+}
+
+function renderHeat() {
+  const kx = $('axX').value, ky = $('axY').value;
+  const base = readState();
+  const xs = axisValues(kx, base[AXES[kx].id]);
+  const ys = axisValues(ky, base[AXES[ky].id]);
+
+  const cells = [];
+  let maxAbs = 1;
+  for (const yv of ys) {
+    const row = [];
+    for (const xv of xs) {
+      const s = { ...base, envs: base.envs.map(e => ({ ...e })), flags: { ...base.flags } };
+      s[AXES[kx].id] = xv; s[AXES[ky].id] = yv;
+      const r = compute(s);
+      const noCash = r.acq.cashGap < 0, noQual = !r.qual.pass;
+      row.push({ adv: r.advantage, noCash, noQual, gap: r.acq.cashGap,
+                 gds: Math.min(r.qual.gdsAdd, r.qual.gdsOff) });
+      maxAbs = Math.max(maxAbs, Math.abs(r.advantage));
+    }
+    cells.push(row);
+  }
+
+  const color = v => {
+    const t = Math.min(1, Math.abs(v) / maxAbs);
+    const alpha = 0.10 + t * 0.72;
+    return v >= 0 ? `rgba(46,93,79,${alpha})` : `rgba(181,72,46,${alpha})`;
+  };
+
+  let html = `<thead><tr><th class="hm-corner">${AXES[ky].lbl}<br>&nbsp;╱&nbsp;${AXES[kx].lbl}</th>`;
+  xs.forEach(v => { html += `<th>${AXES[kx].fmt(v)}</th>`; });
+  html += `</tr></thead><tbody>`;
+  // Deux couches d'encodage. Le fond donne toujours l'ecart de patrimoine, sinon
+  // une porte fermee partout (cas du travailleur autonome) rendrait la grille muette.
+  // Les hachures disent quelle porte bloque : or pour le comptant, terracotta pour
+  // la qualification.
+  const hatch = c => {
+    if (!c.noCash && !c.noQual) return '';
+    const col = c.noCash ? 'rgba(184,146,74,.55)' : 'rgba(181,72,46,.55)';
+    return `,repeating-linear-gradient(135deg,transparent 0 4px,${col} 4px 5px)`;
+  };
+
+  ys.forEach((yv, i) => {
+    html += `<tr><th class="rowh">${AXES[ky].fmt(yv)}</th>`;
+    cells[i].forEach(c => {
+      const bg = `background-image:linear-gradient(${color(c.adv)},${color(c.adv)})${hatch(c)}`;
+      const txt = (c.adv >= 0 ? '+' : '−') + moneyK(Math.abs(c.adv));
+      const why = c.noCash ? 'Comptant insuffisant de ' + money(-c.gap)
+                : c.noQual ? 'Ne qualifie pas, ABD ' + pct(c.gds) + ' au mieux' : '';
+      const tip = (c.adv >= 0 ? 'Acheter gagne de ' : 'Louer gagne de ')
+                + money(Math.abs(c.adv)) + (why ? '. ' + why : '');
+      html += `<td class="${c.noCash || c.noQual ? 'gated' : ''}" style="${bg}" title="${tip}">${txt}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody>`;
+  $('hm').innerHTML = html;
+  $('hmHint').innerHTML = `&Eacute;cart de patrimoine net &agrave; ${base.horizon} ans. `
+    + `<span class="pos">Vert</span> acheter gagne, <span class="neg">rouge</span> louer gagne. `
+    + `Hachures&nbsp;: <span class="fric">comptant insuffisant</span>, `
+    + `<span class="neg">ne qualifie pas</span>.`;
+}
+
+function renderMonthly(r) {
+  const m = r.monthly;
+  const rows = arr => arr.filter(x => Math.abs(x.v) > 0.5).map(x =>
+    `<div class="cmp-r ${x.cls || ''}"><span>${x.k}</span><span class="v">${money(x.v)}</span></div>`).join('');
+
+  $('cmpBuy').innerHTML = `
+    <div class="cmp-hd"><div class="t">Acheter</div><div class="s">Rez de chauss&eacute;e occup&eacute;, &eacute;tage lou&eacute;, ann&eacute;e 1</div></div>
+    <div class="cmp-rows">${rows(m.buy)}</div>
+    <div class="cmp-tot"><div class="k">Sortie nette</div><div class="v">${money(m.buyTot)}</div></div>`;
+
+  $('cmpRent').innerHTML = `
+    <div class="cmp-hd"><div class="t">Louer</div><div class="s">&Eacute;tage occup&eacute;, situation actuelle</div></div>
+    <div class="cmp-rows">${rows(m.rent)}</div>
+    <div class="cmp-tot"><div class="k">Sortie nette</div><div class="v">${money(m.rentTot)}</div></div>`;
+
+  const d = m.delta;
+  $('cmpDelta').innerHTML = `<span class="${d > 0 ? 'neg' : 'pos'}">${d > 0 ? 'Acheter coûte ' : 'Acheter économise '}${money(Math.abs(d))} de plus par mois</span>`;
+}
+
+function renderQual(r) {
+  const q = r.qual, s = readState();
+  const bar = (v, max) => {
+    const w = Math.min(100, v / (max * 1.6) * 100);
+    const lim = max / (max * 1.6) * 100;
+    const c = v <= max ? 'var(--green)' : 'var(--terra)';
+    return `<div class="q-bar"><div class="q-fill" style="width:${w}%;background:${c}"></div>
+      <div class="q-lim" style="left:${lim}%"></div></div>`;
+  };
+  const block = (t, sub, gds, tds) => `
+    <div class="panel q-card">
+      <div class="q-t">${t}</div><div class="q-s">${sub}</div>
+      <div class="q-ratio"><div class="q-rk">ABD</div>
+        <div class="q-rv ${gds <= s.gdsMax ? 'pass' : 'fail'}">${isFinite(gds) ? pct(gds) : '·'}</div></div>
+      ${bar(gds, s.gdsMax)}
+      <div class="q-note">seuil ${pct(s.gdsMax, 0)}</div>
+      <div class="q-ratio"><div class="q-rk">ATD</div>
+        <div class="q-rv ${tds <= s.tdsMax ? 'pass' : 'fail'}">${isFinite(tds) ? pct(tds) : '·'}</div></div>
+      ${bar(tds, s.tdsMax)}
+      <div class="q-note" style="margin-bottom:0">seuil ${pct(s.tdsMax, 0)}</div>
+    </div>`;
+
+  let html = block('Ajout au revenu',
+    `${pct(s.addPct,0)} des loyers bruts s’ajoutent au revenu du ménage.`, q.gdsAdd, q.tdsAdd)
+    + block('Compensation',
+    `${pct(s.offPct,0)} des loyers bruts se soustraient du coût de logement.`, q.gdsOff, q.tdsOff);
+
+  if (q.selfBlocked) {
+    html += `<div class="q-flag"><b>Porte 2 désactivée.</b> Le revenu A bascule au travail autonome
+      le 16 octobre 2026. Un prêteur de catégorie A demande normalement <b>deux années de
+      revenus de travail autonome déclarés</b> avant de les reconnaître. Seul le revenu B
+      qualifie ici, soit ${money(s.incB)} brut. Active l’interrupteur du rail pour modéliser
+      l’autre monde.</div>`;
+  }
+  if (r.acq.notInsurable) {
+    html += `<div class="q-flag"><b>Prêt non assurable.</b> Le rapport prêt valeur dépasse
+      95&nbsp;%. Aucun assureur ne couvre au delà, donc aucun prêteur ne finance.</div>`;
+  }
+  if (r.acq.belowMin) {
+    html += `<div class="q-flag"><b>Mise de fonds sous le plancher.</b> La règle 5/10 exige
+      ${money(r.acq.minDown)} sur un prix de ${money(s.price)}, il en manque ${money(r.acq.minDown - r.acq.down)}.</div>`;
+  }
+
+  html += `<div class="panel q-detail">
+    <div class="q-dl"><span>Taux de résistance retenu</span><span class="v">${pct(q.stress * 100, 2)}</span></div>
+    <div class="q-dl"><span>Versement mensuel au taux de résistance</span><span class="v">${money(q.pmtStress)}</span></div>
+    <div class="q-dl"><span>Versement mensuel au taux contractuel</span><span class="v">${money(r.proj.pmt)}</span></div>
+    <div class="q-dl"><span>Taxes municipales et scolaires</span><span class="v">${money(q.taxMo)}</span></div>
+    <div class="q-dl"><span>Chauffage retenu</span><span class="v">${money(q.heatMo)}</span></div>
+    <div class="q-dl"><span>Paiement minimum de cartes retenu</span><span class="v fric">${money(q.cardPmt)}</span></div>
+    <div class="q-dl"><span>Revenu brut mensuel qualifiable</span><span class="v">${money(q.grossMo)}</span></div>
+    <div class="q-dl"><span>Capital emprunté, prime SCHL incluse</span><span class="v">${money(r.acq.loan)}</span></div>
+    <div class="q-dl"><span>Rapport prêt valeur</span><span class="v">${pct(r.acq.ltv * 100, 2)}</span></div>
+  </div>`;
+
+  $('qual').innerHTML = html;
+}
+
+function renderScenarios() {
+  const w = $('scWrap');
+  $('pinBtn').disabled = pinned.length >= 4;
+  $('pinHint').textContent = pinned.length >= 4
+    ? 'Quatre configurations, le maximum. Retire s en une pour en ajouter une autre.'
+    : `${pinned.length} sur 4 épinglées`;
+
+  if (!pinned.length) {
+    w.innerHTML = `<div class="sc-empty">Aucune configuration &eacute;pingl&eacute;e.<br>
+      R&eacute;gle le rail de saisie, puis &eacute;pingle. Cas d&rsquo;usage direct&nbsp;:
+      mise de fonds minimale contre 10&nbsp;%, 15&nbsp;% et 20&nbsp;% sur le m&ecirc;me prix.</div>`;
+    return;
+  }
+  const rows = pinned.map((p, i) => {
+    const r = p.res, a = r.acq;
+    return `<tr>
+      <td><div class="sc-name"><button class="sc-x" data-i="${i}">×</button>${p.nom}</div></td>
+      <td>${moneyK(p.s.price)}</td>
+      <td>${pct(a.downPct, 1)}<span style="color:var(--muted)"> &middot; ${moneyK(a.down)}</span></td>
+      <td>${pct(p.s.rate)}</td>
+      <td class="${a.premium > 0 ? 'fric' : ''}">${a.premium > 0 ? moneyK(a.premium) : '·'}</td>
+      <td>${moneyK(a.cashNeeded)}</td>
+      <td class="${a.cashGap >= 0 ? 'pos' : 'neg'}">${(a.cashGap >= 0 ? '+' : '') + moneyK(a.cashGap)}</td>
+      <td class="${r.qual.pass ? 'pos' : 'neg'}">${r.qual.pass ? 'passe' : pct(Math.min(r.qual.gdsAdd, r.qual.gdsOff))}</td>
+      <td>${money(r.monthly.buyTot)}</td>
+      <td class="${r.advantage >= 0 ? 'pos' : 'neg'}">${(r.advantage >= 0 ? '+' : '') + moneyK(r.advantage)}</td>
+      <td>${r.cross || '·'}</td>
+    </tr>`;
+  }).join('');
+
+  w.innerHTML = `<table class="sc"><thead><tr>
+    <th>Configuration</th><th>Prix</th><th>Mise de fonds</th><th>Taux</th><th>Prime SCHL</th>
+    <th>Comptant requis</th><th>&Eacute;cart</th><th>Qualif.</th><th>Sortie / mois</th>
+    <th>Avantage</th><th>Croisement</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+  w.querySelectorAll('.sc-x').forEach(b => b.addEventListener('click', () => {
+    pinned.splice(+b.dataset.i, 1); renderScenarios();
+  }));
+}
+
+/* ═══════════════════════════ ORCHESTRATION ═══════════════════════════ */
+
+function run() {
+  const s = readState();
+  const r = compute(s);
+
+  // avertissements du rail
+  $('priceWarn').hidden = Math.abs(s.price - s.assess) > 1;
+  $('fPrice').classList.toggle('warn', Math.abs(s.price - s.assess) <= 1);
+  $('amortNote').hidden = !(s.amortYears > 25 && r.acq.insured);
+
+  // curseur de mise de fonds : lecture, equivalent en dollars, repere du plancher
+  $('downPctTxt').textContent = pct(r.acq.downPct, 2);
+  $('downAmtTxt').textContent = money(r.acq.down);
+  const fp = Math.min(100, Math.max(0, (r.acq.minDownPct - 5) / 15 * 100));
+  const fl = $('downFloor');
+  fl.style.left = `calc(${fp}% + ${(7 - fp * 0.14).toFixed(2)}px)`;
+  fl.style.display = r.acq.minDownPct > 5 && r.acq.minDownPct < 20 ? '' : 'none';
+  fl.title = `Plancher 5/10 : ${pct(r.acq.minDownPct, 2)}, soit ${money(r.acq.minDown)}`;
+  $('downSnap').hidden = Math.abs(r.acq.downPct - r.acq.minDownPct) < 0.005 || r.acq.minDownPct > 20;
+
+  const dn = $('downNote');
+  if (r.acq.belowMin) {
+    dn.className = 'field-note';
+    dn.innerHTML = `Plancher 5/10&nbsp;: <b>${money(r.acq.minDown)}</b> requis, il manque ${money(r.acq.minDown - r.acq.down)}.`;
+  } else if (r.acq.premium > 0) {
+    dn.className = 'field-note';
+    dn.innerHTML = `RPV ${pct(r.acq.ltv * 100, 1)}, prime SCHL ${pct(r.acq.premRate * 100, 2)} soit
+      <b>${money(r.acq.premium)}</b> ajout&eacute;s au pr&ecirc;t, plus <b>${money(r.acq.qstOnPrem)}</b>
+      de TVQ payables comptant.`;
+  } else {
+    dn.className = 'field-note plain';
+    dn.innerHTML = `RPV ${pct(r.acq.ltv * 100, 1)}, aucune prime SCHL. Plancher 5/10&nbsp;: ${money(r.acq.minDown)}.`;
+  }
+
+  const mn = $('margNote');
+  mn.innerHTML = r.margDerived
+    ? `Taux marginal d&eacute;riv&eacute; des bar&egrave;mes 2026&nbsp;: <b>${pct(r.marg * 100, 2)}</b>
+       (f&eacute;d&eacute;ral apr&egrave;s abattement de 16,5&nbsp;%, plus Qu&eacute;bec).`
+    : `Taux marginal saisi &agrave; la main&nbsp;: <b>${pct(r.marg * 100, 2)}</b>.`;
+
+  $('marketNote').innerHTML = `Le loyer actuel repr&eacute;sente <b>${pct(r.marketRatio * 100, 0)}</b>
+    du march&eacute; estim&eacute;, un avantage de <b>${money(s.rentGot - s.rentNow)}</b> par mois.
+    C&rsquo;est ce que la location fait gagner aujourd&rsquo;hui, et ce que le choc met en jeu.`;
+
+  $('ccaNote').hidden = !flags.cca;
+
+  renderVerdicts(r);
+  renderLiq(r);
+  if (view === 'apercu')  { renderChart(r); renderAssump(r); }
+  if (view === 'sensib')  renderHeat();
+  if (view === 'mensuel') renderMonthly(r);
+  if (view === 'qualif')  renderQual(r);
+
+  $('envTot').textContent = money(r.acq.envTotal);
+  $('foot').innerHTML = `Bar&egrave;mes 2026&nbsp;: SCHL, ARC, Finances Qu&eacute;bec, Ville de Montr&eacute;al.
+    Aucune donn&eacute;e ne quitte le navigateur. Outil indicatif, il ne remplace pas un courtier
+    hypoth&eacute;caire ni un comptable.`;
+  return r;
+}
+
+/* ── liaisons ── */
+function bind() {
+  IO_NOTE = $('ioNote').innerHTML;
+  FIELDS.forEach(f => {
+    DEFAULTS[f] = $(f).value;
+    $(f).addEventListener('input', run);
+  });
+
+  $('downSnap').addEventListener('click', () => {
+    const r = compute(readState());
+    // on monte au plancher exact, arrondi vers le haut pour ne jamais passer dessous
+    $('downPct').value = Math.min(20, Math.ceil(r.acq.minDownPct * 100) / 100);
+    run();
+  });
+
+  $('amortSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $('amortSeg').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); amortYears = +b.dataset.v; run();
+  }));
+
+  const tg = (id, key) => $(id).addEventListener('click', () => {
+    flags[key] = !flags[key];
+    $(id).classList.toggle('on', flags[key]);
+    run();
+  });
+  tg('tgSelf', 'self'); tg('tgQualA', 'qualA'); tg('tgShock', 'shock'); tg('tgCCA', 'cca');
+
+  $('tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $('tabs').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    view = b.dataset.v;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.dataset.v === view));
+    if (view === 'scenar') renderScenarios(); else run();
+  }));
+
+  const axOpts = Object.keys(AXES).map(k => `<option value="${k}">${AXES[k].lbl}</option>`).join('');
+  $('axX').innerHTML = axOpts; $('axY').innerHTML = axOpts;
+  $('axX').value = 'price'; $('axY').value = 'downPct';
+  $('axX').addEventListener('change', renderHeat);
+  $('axY').addEventListener('change', renderHeat);
+
+  $('pinBtn').addEventListener('click', () => {
+    if (pinned.length >= 4) return;
+    const s = readState(), r = compute(s);
+    pinned.push({ nom: `${moneyK(s.price)} · ${pct(s.downPct, 1)} MDF`, s, res: r });
+    renderScenarios();
+  });
+
+  /* ── Mes chiffres : import et export JSON ────────────────────────────
+     Le depot est public, donc aucun solde ne vit dans la source. Rien n'est
+     conserve entre deux visites non plus : ni localStorage ni cookie. Le
+     fichier reste sur la machine, il ne part sur aucun serveur. */
+  $('exportBtn').addEventListener('click', () => {
+    const data = { format: 'acheter-vs-louer', version: 1,
+      exporte: new Date().toISOString().slice(0, 10),
+      champs: Object.fromEntries(FIELDS.map(f => [f, $(f).value])),
+      enveloppes: envs.map(e => ({ id: e.id, v: e.v, on: e.on })),
+      amortYears, flags };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mes-chiffres.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    note('Exporté vers mes-chiffres.json. Garde le hors du dépôt.', false);
+  });
+
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', ev => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        if (d.format !== 'acheter-vs-louer') throw new Error('format inconnu');
+        if (d.champs) FIELDS.forEach(f => { if (f in d.champs) $(f).value = d.champs[f]; });
+        if (Array.isArray(d.enveloppes)) d.enveloppes.forEach(x => {
+          const e = envs.find(y => y.id === x.id);
+          if (!e) return;
+          if (typeof x.v === 'number') e.v = x.v;
+          if (typeof x.on === 'boolean' && !e.lock) e.on = x.on;
+        });
+        if (d.amortYears === 25 || d.amortYears === 30) {
+          amortYears = d.amortYears;
+          $('amortSeg').querySelectorAll('button').forEach(b =>
+            b.classList.toggle('on', +b.dataset.v === amortYears));
+        }
+        if (d.flags) {
+          Object.keys(flags).forEach(k => { if (typeof d.flags[k] === 'boolean') flags[k] = d.flags[k]; });
+          [['tgSelf','self'],['tgQualA','qualA'],['tgShock','shock'],['tgCCA','cca']]
+            .forEach(([id, k]) => $(id).classList.toggle('on', flags[k]));
+        }
+        renderEnvelopes(); run(); renderScenarios();
+        note('Chiffres chargés' + (d.exporte ? ', export du ' + d.exporte : '') + '.', false);
+      } catch (err) {
+        note('Fichier illisible : ' + err.message, true);
+      }
+      ev.target.value = '';
+    };
+    fr.onerror = () => note('Lecture du fichier impossible.', true);
+    fr.readAsText(file);
+  });
+
+  function note(msg, bad) {
+    const el = $('ioNote');
+    el.className = bad ? 'field-note' : 'field-note plain';
+    el.textContent = msg;
+  }
+
+  $('resetBtn').addEventListener('click', () => {
+    FIELDS.forEach(f => { $(f).value = DEFAULTS[f]; });
+    envs = ENVELOPES.map(e => ({ ...e }));
+    amortYears = 25;
+    $('amortSeg').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === 0));
+    flags = { self: true, qualA: false, shock: false, cca: false };
+    ['tgSelf','tgQualA','tgShock','tgCCA'].forEach((id, i) => $(id).classList.toggle('on', i === 0));
+    pinned = [];
+    $('ioNote').className = 'field-note plain';
+    $('ioNote').innerHTML = IO_NOTE;
+    renderEnvelopes(); renderScenarios(); run();
+  });
+}
+
+/* ── taux directeur de la Banque du Canada ──────────────────────────────
+   Repere contextuel seulement. Le taux directeur n'est pas un taux
+   hypothecaire : les fixes 5 ans suivent l'obligation 5 ans du Canada.
+   Aucun chiffre du modele n'en depend, et l'echec est silencieux. */
+function fetchBoC() {
+  fetch(BOC_URL, { cache: 'no-store' })
+    .then(res => res.ok ? res.json() : Promise.reject())
+    .then(j => {
+      const o = j.observations && j.observations[0];
+      const v = o && o.V39079 && parseFloat(o.V39079.v);
+      if (!isFinite(v)) return Promise.reject();
+      $('bocRate').value = v;
+      $('boc').classList.remove('off');
+      $('bocTxt').innerHTML = `Taux directeur BdC <b>${pct(v, 2)}</b> au ${o.d}`;
+    })
+    .catch(() => {
+      $('boc').classList.add('off');
+      $('bocTxt').innerHTML = `Taux directeur BdC <b>${pct(num('bocRate'), 2)}</b>, valeur saisie`;
+    });
+}
+
+renderEnvelopes();
+bind();
+run();
+renderScenarios();
+fetchBoC();
+</script>
+</body>
+</html>
