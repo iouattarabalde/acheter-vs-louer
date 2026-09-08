@@ -76,6 +76,7 @@ html, body {
 .left {
   width: 336px; flex-shrink: 0; border-right: 1px solid var(--border);
   overflow-y: auto; padding: 15px 15px 30px; display: flex; flex-direction: column; gap: 15px;
+  transition: width .22s ease, flex-basis .22s ease, padding .22s ease;
 }
 .left::-webkit-scrollbar { width: 3px; }
 .left::-webkit-scrollbar-thumb { background: var(--border2); }
@@ -177,6 +178,47 @@ details.acc[open] > summary::before { content: '\2212'; }
 details.acc > summary:hover { color: var(--text); }
 .acc-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 7px; }
 .acc-body .lbl { margin-top: 4px; margin-bottom: 2px; }
+/* Sept sections nommees plutot qu'un seul accordeon de trente champs, sur le
+   patron de la Banque Nationale : une phrase d'intro et un reset par section. */
+.accs { display: flex; flex-direction: column; gap: 7px; }
+.acc-intro { font-family: var(--mono); font-size: 8.5px; line-height: 1.5; color: var(--muted); margin: 1px 0 3px; }
+.acc-reset {
+  align-self: flex-end; background: none; border: none; border-bottom: 1px solid transparent;
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; padding: 0 0 1px; margin-top: 1px;
+}
+.acc-reset:hover { color: var(--terra-lit); border-bottom-color: var(--border2); }
+
+/* Infobulle en dépli sur place. Le rail est en overflow:auto, donc une bulle
+   flottante serait rognee : on pousse le contenu vers le bas a la place. Marche
+   au doigt, ne depend d'aucun positionnement. */
+details.tip > summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); padding: 1px 0;
+}
+details.tip > summary::-webkit-details-marker { display: none; }
+details.tip > summary::before {
+  content: '?'; display: inline-flex; align-items: center; justify-content: center;
+  width: 12px; height: 12px; flex-shrink: 0; border: 1px solid var(--border2);
+  border-radius: 50%; font-size: 8px; color: var(--gold);
+}
+details.tip > summary:hover { color: var(--text); }
+details.tip[open] > summary::before { border-color: var(--gold); }
+details.tip > div { font-family: var(--mono); font-size: 8.5px; line-height: 1.5; color: var(--muted); margin-top: 5px; }
+details.tip > div b { color: var(--gold); font-weight: 500; }
+
+/* Rail repliable, geste « Modifier les details » de RBC. */
+.railtg {
+  background: none; border: 1px solid var(--border); border-radius: 3px; padding: 4px 9px;
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; flex-shrink: 0;
+}
+.railtg:hover { border-color: var(--gold); color: var(--gold); }
+.app.railoff .left {
+  width: 0; min-width: 0; flex-basis: 0; padding: 0;
+  border-right-width: 0; overflow: hidden;
+}
 
 /* mise de fonds : curseur en pourcentage, jamais en dollars */
 .mdf { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 9px 11px 8px; }
@@ -237,6 +279,28 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rg
 .vd.fail .vd-v { color: var(--terra-lit); }
 .vd-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 
+/* bande du pret. Reprise du « Detail du pret hypothecaire » de RBC, mise a
+   l'horizontale : chez nous c'est la hauteur qui est rare, pas la largeur. */
+.loanbar { display: flex; align-items: baseline; gap: 0 17px; flex-wrap: wrap; flex-shrink: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 8px 13px; }
+.lb-pmt { font-family: var(--serif); font-size: 22px; font-weight: 800; letter-spacing: -0.4px;
+  line-height: 1.15; margin-right: 3px; }
+.lb-pmt span { font-family: var(--mono); font-size: 8px; font-weight: 400; color: var(--muted);
+  letter-spacing: 1.4px; margin-left: 5px; }
+.lb-i { font-family: var(--mono); font-size: 9px; color: var(--muted); white-space: nowrap; }
+.lb-i b { color: var(--text); font-weight: 500; }
+.lb-say { flex-basis: 100%; font-family: var(--mono); font-size: 9px; color: var(--muted);
+  line-height: 1.55; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--surface2); }
+.lb-say b { color: var(--text); font-weight: 500; }
+
+/* valeur nette a deux horizons, repris de la Banque Nationale : quelques nombres
+   qui resument la courbe, avec le pot de depart nomme explicitement. */
+.nwbar { display: flex; align-items: baseline; gap: 0 16px; flex-wrap: wrap; flex-shrink: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 8px 13px; }
+.nw-k { font-family: var(--mono); font-size: 8px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+.nw-i { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.nw-i b { font-weight: 500; color: var(--text); }
+
 /* barre de liquidites */
 .liqbar { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 10px 13px 11px; flex-shrink: 0; }
 .liq-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 12px; }
@@ -284,6 +348,43 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rg
 .as-v { font-family: var(--serif); font-size: 16px; font-weight: 600; }
 .as-s { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 2px; }
 
+/* retraite */
+.right.vue-retraite .liqbar, .right.vue-retraite .loanbar { display: none; }
+.rt-say { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green);
+  border-radius: 4px; padding: 10px 13px; flex-shrink: 0; }
+.rt-say .t { font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.2px; }
+.rt-say .t b { color: var(--green-lit); font-weight: 800; }
+.rt-say .s { font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 5px; line-height: 1.55; }
+.rt-wrap { flex: 1; min-height: 0; overflow: auto; }
+.rt-wrap::-webkit-scrollbar { width: 3px; height: 3px; }
+.rt-wrap::-webkit-scrollbar-thumb { background: var(--border2); }
+.rt-t { width: 100%; border-collapse: collapse; }
+.rt-t th, .rt-t td { padding: 7px 12px; text-align: right; font-family: var(--mono); font-size: 10.5px; white-space: nowrap; }
+.rt-t th:first-child, .rt-t td:first-child {
+  text-align: left; font-family: var(--sans); font-size: 11.5px; font-weight: 300;
+  white-space: normal; min-width: 190px;
+}
+.rt-t thead th {
+  position: sticky; top: 0; z-index: 1; background: var(--surface2);
+  border-bottom: 1px solid var(--border2); font-size: 9px; letter-spacing: 1.3px;
+  text-transform: uppercase; color: var(--text); vertical-align: bottom;
+}
+.rt-t thead th .sub {
+  display: block; text-transform: none; letter-spacing: 0; font-size: 8px;
+  color: var(--muted); margin-top: 3px; font-weight: 400; white-space: normal; max-width: 155px;
+}
+.rt-t tbody tr + tr td { border-top: 1px solid var(--surface2); }
+.rt-t tr.hero td { font-family: var(--serif); font-size: 21px; font-weight: 800; padding: 11px 12px; letter-spacing: -0.4px; }
+.rt-t tr.hero td:first-child {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.3px; text-transform: uppercase;
+  color: var(--muted); font-weight: 400;
+}
+.rt-t tr.sub td { color: var(--muted); font-size: 9.5px; }
+.rt-t td.win { color: var(--green-lit); }
+.rt-note { flex-shrink: 0; padding: 0 2px; }
+.rt-note > div { max-height: 118px; overflow: auto; }
+.rt-note > div b { color: var(--gold); font-weight: 500; }
+
 /* heatmap */
 .hm-controls { display: flex; gap: 9px; align-items: center; padding: 9px 13px; flex-wrap: wrap; }
 .hm-controls label { font-family: var(--mono); font-size: 8.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
@@ -292,6 +393,13 @@ select {
   font-family: var(--mono); font-size: 10px; padding: 4px 7px; outline: none; cursor: pointer;
 }
 select:focus { border-color: var(--gold); }
+.field .row select { flex: 1; min-width: 0; padding: 1px 2px; border: none; background: transparent;
+  font-size: 13px; font-family: var(--serif); font-weight: 600; color: var(--text); cursor: pointer; }
+.field .row select:focus { border: none; }
+/* Indice : l'equivalent du champ dans l'autre unite, repris de la Banque Nationale.
+   Toujours derive, jamais saisi, donc muet et non cliquable. */
+.hint { display: block; font-family: var(--mono); font-size: 8px; color: var(--muted);
+  margin-top: 3px; letter-spacing: .2px; }
 .hm-wrap { flex: 1; min-height: 0; overflow: auto; padding: 0 13px 12px; }
 .hm { border-collapse: separate; border-spacing: 2px; width: 100%; }
 .hm th {
@@ -391,7 +499,9 @@ table.sc tbody tr:hover { background: var(--surface2); }
   .header { height: auto; min-height: 44px; padding: 8px 15px; flex-wrap: wrap; gap: 8px 12px; }
   .hsep { display: none; }
   .body { flex-direction: column; }
-  .left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; }
+  .left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; transition: none; }
+  .app.railoff .left { width: 100%; min-width: 0; padding: 15px 15px 30px; overflow: visible; }
+  .railtg { display: none; }
   .right { padding: 13px 14px 22px; }
   .verdicts { grid-template-columns: 1fr; }
   .views { position: static; flex: none; }
@@ -414,6 +524,7 @@ table.sc tbody tr:hover { background: var(--surface2); }
     <div class="hsep"></div>
     <div class="hsub">Duplex &middot; Montr&eacute;al</div>
     <div class="hspacer"></div>
+    <button type="button" class="railtg" id="railTg">Masquer les d&eacute;tails</button>
     <div class="boc off" id="boc">
       <div class="dotlive"></div>
       <span id="bocTxt">Taux directeur BdC&nbsp;: saisi</span>
@@ -476,6 +587,30 @@ table.sc tbody tr:hover { background: var(--surface2); }
             </div>
           </div>
         </div>
+        <div class="grid2" style="margin-top:7px">
+          <div class="field">
+            <label>Terme</label>
+            <div class="row"><select id="term">
+              <option value="1">1 an</option>
+              <option value="2">2 ans</option>
+              <option value="3">3 ans</option>
+              <option value="4">4 ans</option>
+              <option value="5" selected>5 ans</option>
+              <option value="7">7 ans</option>
+              <option value="10">10 ans</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label>Fr&eacute;quence</label>
+            <div class="row"><select id="freq">
+              <option value="mensuel" selected>Mensuel</option>
+              <option value="quinz">Aux 2 semaines</option>
+              <option value="quinzAcc">2 sem. acc&eacute;l&eacute;r&eacute;</option>
+              <option value="hebdoAcc">Hebdo. acc&eacute;l&eacute;r&eacute;</option>
+            </select></div>
+          </div>
+        </div>
+        <div class="field-note plain" id="freqNote"></div>
         <div class="field-note" id="downNote"></div>
         <div class="field-note" id="amortNote" hidden>
           Le 30 ans sur pr&ecirc;t assur&eacute; n'est offert qu'aux premiers acheteurs ou pour une
@@ -562,113 +697,217 @@ table.sc tbody tr:hover { background: var(--surface2); }
         </div>
       </div>
 
-      <details class="acc">
-        <summary>Hypoth&egrave;ses avanc&eacute;es</summary>
-        <div class="acc-body">
-
-          <div class="lbl">Co&ucirc;ts &agrave; la signature</div>
-          <div class="grid2">
-            <div class="field"><label>Notaire</label><div class="row"><input type="number" id="notary" value="3000"><span>$</span></div></div>
-            <div class="field"><label>Inspection</label><div class="row"><input type="number" id="inspect" value="900"><span>$</span></div></div>
-            <div class="field"><label>Ajust. de taxes</label><div class="row"><input type="number" id="adjust" value="1500"><span>$</span></div></div>
-            <div class="field"><label>&Eacute;valuation pr&ecirc;teur</label><div class="row"><input type="number" id="apprais" value="500"><span>$</span></div></div>
-          </div>
-
-          <div class="lbl">Co&ucirc;ts de d&eacute;tention</div>
-          <div class="grid2">
-            <div class="field"><label>Taxes muni. + scol.</label><div class="row"><input type="number" id="taxRate" value="0.9" step="0.05"><span>% &eacute;val.</span></div></div>
-            <div class="field"><label>Assurance</label><div class="row"><input type="number" id="insur" value="1400"><span>$/an</span></div></div>
-            <div class="field"><label>Entretien</label><div class="row"><input type="number" id="maint" value="1.0" step="0.1"><span>% b&acirc;ti</span></div></div>
-            <div class="field"><label>Hydro + chauffage</label><div class="row"><input type="number" id="energy" value="1800"><span>$/an</span></div></div>
-            <div class="field"><label>Frais de gestion</label><div class="row"><input type="number" id="mgmt" value="0"><span>$/an</span></div></div>
-            <div class="field"><label>Valeur du b&acirc;timent</label><div class="row"><input type="number" id="bldg" value="435000"><span>$</span></div></div>
-          </div>
-          <div class="field-note plain">
-            Le chauffage entre aussi dans l'ABD. La part du b&acirc;timent se lit sur le
-            r&ocirc;le d'&eacute;valuation, qui s&eacute;pare le terrain du b&acirc;ti&nbsp;: seul le
-            b&acirc;ti se d&eacute;pr&eacute;cie et porte l'entretien.
-          </div>
-
-          <div class="lbl">Location de l'&eacute;tage</div>
-          <div class="grid2">
-            <div class="field"><label>Indexation TAL</label><div class="row"><input type="number" id="talIdx" value="2.5" step="0.1"><span>%</span></div></div>
-            <div class="field"><label>Inoccupation</label><div class="row"><input type="number" id="vacancy" value="3" step="0.5"><span>%</span></div></div>
-            <div class="field"><label>Part locative</label><div class="row"><input type="number" id="rentShare" value="45" step="1"><span>%</span></div></div>
-            <div class="field"><label>Stationnement &eacute;conomis&eacute;</label><div class="row"><input type="number" id="parking" value="30"><span>$/m</span></div></div>
-          </div>
-          <div class="field-note">
-            La part locative &agrave; 45&nbsp;% est une <b>estimation &agrave; mesurer</b>. Elle tire dans
-            deux sens&nbsp;: plus basse elle r&eacute;duit les d&eacute;ductions annuelles, et elle
-            r&eacute;duit le gain en capital imposable &agrave; la revente. Le r&ocirc;le donne
-            195,1&nbsp;m&sup2; au total, ce qui ne suffit pas &agrave; trancher.
-          </div>
-
-          <div class="lbl">Sortie</div>
-          <div class="grid2">
-            <div class="field"><label>Appr&eacute;ciation</label><div class="row"><input type="number" id="apprec" value="3.0" step="0.1"><span>%/an</span></div></div>
-            <div class="field"><label>Commission</label><div class="row"><input type="number" id="commis" value="5" step="0.25"><span>%</span></div></div>
-            <div class="field"><label>Frais de vente</label><div class="row"><input type="number" id="sellFees" value="2000"><span>$</span></div></div>
-            <div class="field"><label>Inflation des co&ucirc;ts</label><div class="row"><input type="number" id="inflation" value="2.0" step="0.1"><span>%</span></div></div>
-          </div>
-          <div style="margin-top:2px" class="toggle" id="tgCCA">
-            <div class="tg-track"><div class="tg-knob"></div></div>
-            <div class="tg-lbl">Activer la d&eacute;duction pour amortissement (DPA)</div>
-          </div>
-          <div class="field-note" id="ccaNote" hidden>
-            La DPA reporte l'imp&ocirc;t, elle ne l'efface pas. &Agrave; la revente, la
-            <b>r&eacute;cup&eacute;ration d'amortissement</b> est pleinement imposable, et r&eacute;clamer
-            la DPA sur la partie locative peut fragiliser l'exemption de r&eacute;sidence
-            principale sur la partie occup&eacute;e. C'est de la friction diff&eacute;r&eacute;e.
-          </div>
-
-          <div class="lbl">C&ocirc;t&eacute; location</div>
-          <div class="grid2">
-            <div class="field"><label>Rendement placements</label><div class="row"><input type="number" id="retRate" value="6.5" step="0.1"><span>%</span></div></div>
-            <div class="field"><label>Part enregistr&eacute;e</label><div class="row"><input type="number" id="regShare" value="60" step="5"><span>%</span></div></div>
-            <div class="field"><label>Assurance locataire</label><div class="row"><input type="number" id="tenIns" value="33"><span>$/m</span></div></div>
-            <div class="field"><label>Taux marginal</label><div class="row"><input type="number" id="margOverride" value="" placeholder="auto" step="0.1"><span>%</span></div></div>
-            <div class="field"><label>Discipline d'investis.</label><div class="row"><input type="number" id="discipline" value="100" step="5"><span>%</span></div></div>
-          </div>
-          <div class="field-note">
-            La <b>discipline</b> est l'hypoth&egrave;se la plus fragile de toute comparaison
-            acheter contre louer&nbsp;: &agrave; 100&nbsp;%, le locataire investit r&eacute;ellement
-            chaque dollar d'&eacute;cart, tous les mois, sans y toucher. Baisse la pour voir ce que
-            vaut la location dans la vraie vie.
-          </div>
-          <div class="field-note plain">
-            Rendement nominal d'un portefeuille d'actions global &agrave; faibles frais, pas d'un CPG.
-            Le taux marginal se d&eacute;rive des bar&egrave;mes 2026 si le champ reste vide.
-          </div>
-
-          <div class="lbl">Qualification</div>
-          <div class="grid2">
-            <div class="field"><label>Seuil ABD</label><div class="row"><input type="number" id="gdsMax" value="39" step="1"><span>%</span></div></div>
-            <div class="field"><label>Seuil ATD</label><div class="row"><input type="number" id="tdsMax" value="44" step="1"><span>%</span></div></div>
-            <div class="field"><label>M&eacute;thode ajout</label><div class="row"><input type="number" id="addPct" value="50" step="5"><span>%</span></div></div>
-            <div class="field"><label>M&eacute;thode compens.</label><div class="row"><input type="number" id="offPct" value="80" step="5"><span>%</span></div></div>
-            <div class="field"><label>Solde de cartes</label><div class="row"><input type="number" id="cardBal" value="0"><span>$</span></div></div>
-            <div class="field"><label>Paiement min. retenu</label><div class="row"><input type="number" id="cardMin" value="3" step="0.5"><span>%/m</span></div></div>
-            <div class="field"><label>Plancher de r&eacute;sistance</label><div class="row"><input type="number" id="stressFloor" value="5.25" step="0.25"><span>%</span></div></div>
-            <div class="field"><label>Taux directeur BdC</label><div class="row"><input type="number" id="bocRate" value="2.25" step="0.25"><span>%</span></div></div>
-          </div>
-
-          <div class="lbl">Droits de mutation, Montr&eacute;al 2026</div>
-          <div class="grid2">
-            <div class="field"><label>Borne 1 &middot; 0,5 %</label><div class="row"><input type="number" id="dm1" value="62900"><span>$</span></div></div>
-            <div class="field"><label>Borne 2 &middot; 1,0 %</label><div class="row"><input type="number" id="dm2" value="315000"><span>$</span></div></div>
-            <div class="field"><label>Borne 3 &middot; 1,5 %</label><div class="row"><input type="number" id="dm3" value="552300"><span>$</span></div></div>
-            <div class="field"><label>Borne 4 &middot; 2,0 %</label><div class="row"><input type="number" id="dm4" value="1104700"><span>$</span></div></div>
-            <div class="field"><label>Borne 5 &middot; 2,5 %</label><div class="row"><input type="number" id="dm5" value="2136500"><span>$</span></div></div>
-            <div class="field"><label>Facteur comparatif</label><div class="row"><input type="number" id="compFactor" value="1.00" step="0.01"><span>&times;</span></div></div>
-          </div>
-          <div class="field-note plain">
-            Au del&agrave; de la borne 5&nbsp;: 3,5&nbsp;% jusqu'&agrave; 3&nbsp;113&nbsp;000&nbsp;$, puis
-            4&nbsp;%. La base est la plus &eacute;lev&eacute;e du prix pay&eacute; et de l'&eacute;valuation
-            multipli&eacute;e par le facteur comparatif. Bornes index&eacute;es chaque ann&eacute;e.
-          </div>
-
+      <div>
+        <div class="lbl">Retraite</div>
+        <div class="grid2">
+          <div class="field"><label>&Acirc;ge A</label><div class="row"><input type="number" id="ageA" value="35"><span>ans</span></div></div>
+          <div class="field"><label>&Acirc;ge B</label><div class="row"><input type="number" id="ageB" value="33"><span>ans</span></div></div>
+          <div class="field"><label>Arr&ecirc;t de travail &agrave;</label><div class="row"><input type="number" id="retireAge" value="60"><span>ans</span></div></div>
+          <div class="field"><label>D&eacute;penses vis&eacute;es</label><div class="row"><input type="number" id="spendTarget" value="4000"><span>$/m</span></div></div>
         </div>
-      </details>
+        <div class="field-note plain">
+          &Acirc;ge B &agrave; z&eacute;ro pour une personne seule. Les d&eacute;penses vis&eacute;es
+          sont en dollars d&rsquo;aujourd&rsquo;hui et <b>hors logement</b>&nbsp;: c&rsquo;est la cible
+          que l&rsquo;onglet Retraite cherche &agrave; atteindre le plus t&ocirc;t possible.
+        </div>
+      </div>
+
+      <div class="accs">
+
+        <details class="acc" data-sec="signature">
+          <summary>Co&ucirc;ts &agrave; la signature</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Ce qu&rsquo;il faut sortir chez le notaire, en plus de la mise
+              de fonds et des droits de mutation.</div>
+            <div class="grid2">
+              <div class="field"><label>Notaire</label><div class="row"><input type="number" id="notary" value="3000"><span>$</span></div></div>
+              <div class="field"><label>Inspection</label><div class="row"><input type="number" id="inspect" value="900"><span>$</span></div></div>
+              <div class="field"><label>Ajust. de taxes</label><div class="row"><input type="number" id="adjust" value="1500"><span>$</span></div></div>
+              <div class="field"><label>&Eacute;valuation pr&ecirc;teur</label><div class="row"><input type="number" id="apprais" value="500"><span>$</span></div></div>
+            </div>
+            <button type="button" class="acc-reset" data-ids="notary,inspect,adjust,apprais">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="detention">
+          <summary>Co&ucirc;ts de d&eacute;tention</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Ce que l&rsquo;immeuble co&ucirc;te chaque ann&eacute;e, qu&rsquo;on
+              l&rsquo;habite ou non.</div>
+            <div class="grid2">
+              <div class="field"><label>Taxes muni. + scol.</label><div class="row"><input type="number" id="taxRate" value="0.9" step="0.05"><span>% &eacute;val.</span></div></div>
+              <div class="field"><label>Assurance</label><div class="row"><input type="number" id="insur" value="1400"><span>$/an</span></div></div>
+              <div class="field"><label>Entretien</label><div class="row"><input type="number" id="maint" value="1.0" step="0.1"><span>% b&acirc;ti</span></div></div>
+              <div class="field"><label>Hydro + chauffage</label><div class="row"><input type="number" id="energy" value="1800"><span>$/an</span></div></div>
+              <div class="field"><label>Frais de gestion</label><div class="row"><input type="number" id="mgmt" value="0"><span>$/an</span></div></div>
+              <div class="field"><label>Valeur du b&acirc;timent</label><div class="row"><input type="number" id="bldg" value="435000"><span>$</span></div></div>
+            </div>
+            <details class="tip"><summary>Pourquoi le b&acirc;timent &agrave; part</summary><div>
+              Le chauffage entre aussi dans l&rsquo;ABD. La part du b&acirc;timent se lit sur le
+              r&ocirc;le d&rsquo;&eacute;valuation, qui s&eacute;pare le terrain du b&acirc;ti&nbsp;:
+              seul le b&acirc;ti se d&eacute;pr&eacute;cie et porte l&rsquo;entretien.
+            </div></details>
+            <button type="button" class="acc-reset" data-ids="taxRate,insur,maint,energy,mgmt,bldg">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="location">
+          <summary>Location de l&rsquo;&eacute;tage</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Ce que le logement lou&eacute; rapporte, et ce qu&rsquo;il en
+              revient au fisc.</div>
+            <div class="grid2">
+              <div class="field"><label>Indexation TAL</label><div class="row"><input type="number" id="talIdx" value="2.5" step="0.1"><span>%</span></div></div>
+              <div class="field"><label>Inoccupation</label><div class="row"><input type="number" id="vacancy" value="3" step="0.5"><span>%</span></div></div>
+              <div class="field"><label>Part locative</label><div class="row"><input type="number" id="rentShare" value="45" step="1"><span>%</span></div></div>
+              <div class="field"><label>Stationnement &eacute;conomis&eacute;</label><div class="row"><input type="number" id="parking" value="30"><span>$/m</span></div></div>
+            </div>
+            <div class="field-note">
+              La part locative &agrave; 45&nbsp;% est une <b>estimation &agrave; mesurer</b>. Elle tire dans
+              deux sens&nbsp;: plus basse elle r&eacute;duit les d&eacute;ductions annuelles, et elle
+              r&eacute;duit le gain en capital imposable &agrave; la revente. Le r&ocirc;le donne
+              195,1&nbsp;m&sup2; au total, ce qui ne suffit pas &agrave; trancher.
+            </div>
+            <button type="button" class="acc-reset" data-ids="talIdx,vacancy,rentShare,parking">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="sortie">
+          <summary>Sortie</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Ce qui se passe le jour o&ugrave; on vend.</div>
+            <div class="grid2">
+              <div class="field"><label>Appr&eacute;ciation</label><div class="row"><input type="number" id="apprec" value="3.0" step="0.1"><span>%/an</span></div></div>
+              <div class="field"><label>Commission</label><div class="row"><input type="number" id="commis" value="5" step="0.25"><span>%</span></div></div>
+              <div class="field"><label>Frais de vente</label><div class="row"><input type="number" id="sellFees" value="2000"><span>$</span></div></div>
+              <div class="field"><label>Inflation des co&ucirc;ts</label><div class="row"><input type="number" id="inflation" value="2.0" step="0.1"><span>%</span></div></div>
+            </div>
+            <div style="margin-top:2px" class="toggle" id="tgCCA">
+              <div class="tg-track"><div class="tg-knob"></div></div>
+              <div class="tg-lbl">Activer la d&eacute;duction pour amortissement (DPA)</div>
+            </div>
+            <div class="field-note" id="ccaNote" hidden>
+              La DPA reporte l&rsquo;imp&ocirc;t, elle ne l&rsquo;efface pas. &Agrave; la revente, la
+              <b>r&eacute;cup&eacute;ration d&rsquo;amortissement</b> est pleinement imposable, et r&eacute;clamer
+              la DPA sur la partie locative peut fragiliser l&rsquo;exemption de r&eacute;sidence
+              principale sur la partie occup&eacute;e. C&rsquo;est de la friction diff&eacute;r&eacute;e.
+            </div>
+            <button type="button" class="acc-reset" data-ids="apprec,commis,sellFees,inflation" data-flags="cca">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="placements">
+          <summary>C&ocirc;t&eacute; location</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Ce que le locataire fait de l&rsquo;argent qu&rsquo;il ne met pas
+              dans un immeuble.</div>
+            <div class="grid2">
+              <div class="field"><label>Rendement placements</label><div class="row"><input type="number" id="retRate" value="6.5" step="0.1"><span>%</span></div></div>
+              <div class="field"><label>Part enregistr&eacute;e</label><div class="row"><input type="number" id="regShare" value="60" step="5"><span>%</span></div></div>
+              <div class="field"><label>Assurance locataire</label><div class="row"><input type="number" id="tenIns" value="33"><span>$/m</span></div></div>
+              <div class="field"><label>Taux marginal</label><div class="row"><input type="number" id="margOverride" value="" placeholder="auto" step="0.1"><span>%</span></div></div>
+              <div class="field"><label>Discipline d&rsquo;investis.</label><div class="row"><input type="number" id="discipline" value="100" step="5"><span>%</span></div></div>
+            </div>
+            <div class="field-note">
+              La <b>discipline</b> est l&rsquo;hypoth&egrave;se la plus fragile de toute comparaison
+              acheter contre louer&nbsp;: &agrave; 100&nbsp;%, le locataire investit r&eacute;ellement
+              chaque dollar d&rsquo;&eacute;cart, tous les mois, sans y toucher. Baisse la pour voir ce que
+              vaut la location dans la vraie vie.
+            </div>
+            <details class="tip"><summary>Quel rendement</summary><div>
+              Rendement nominal d&rsquo;un portefeuille d&rsquo;actions global &agrave; faibles frais,
+              pas d&rsquo;un CPG. Le taux marginal se d&eacute;rive des bar&egrave;mes 2026 si le champ
+              reste vide.
+            </div></details>
+            <button type="button" class="acc-reset" data-ids="retRate,regShare,tenIns,margOverride,discipline">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="qualif">
+          <summary>Qualification</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Les seuils que le pr&ecirc;teur applique. Ils varient d&rsquo;une
+              institution &agrave; l&rsquo;autre, et l&rsquo;&eacute;cart est d&eacute;cisif ici.</div>
+            <div class="grid2">
+              <div class="field"><label>Seuil ABD</label><div class="row"><input type="number" id="gdsMax" value="39" step="1"><span>%</span></div></div>
+              <div class="field"><label>Seuil ATD</label><div class="row"><input type="number" id="tdsMax" value="44" step="1"><span>%</span></div></div>
+              <div class="field"><label>M&eacute;thode ajout</label><div class="row"><input type="number" id="addPct" value="50" step="5"><span>%</span></div></div>
+              <div class="field"><label>M&eacute;thode compens.</label><div class="row"><input type="number" id="offPct" value="80" step="5"><span>%</span></div></div>
+              <div class="field"><label>Solde de cartes</label><div class="row"><input type="number" id="cardBal" value="0"><span>$</span></div></div>
+              <div class="field"><label>Paiement min. retenu</label><div class="row"><input type="number" id="cardMin" value="3" step="0.5"><span>%/m</span></div></div>
+              <div class="field"><label>Plancher de r&eacute;sistance</label><div class="row"><input type="number" id="stressFloor" value="5.25" step="0.25"><span>%</span></div></div>
+              <div class="field"><label>Taux directeur BdC</label><div class="row"><input type="number" id="bocRate" value="2.25" step="0.25"><span>%</span></div></div>
+            </div>
+            <details class="tip"><summary>Et la fr&eacute;quence de versement</summary><div>
+              La qualification se calcule toujours sur l&rsquo;<b>&eacute;quivalent mensuel</b>, jamais
+              sur un versement acc&eacute;l&eacute;r&eacute;. Changer la fr&eacute;quence ne change donc
+              ni l&rsquo;ABD ni l&rsquo;ATD, m&ecirc;me si &ccedil;a change la sortie de tr&eacute;sorerie.
+            </div></details>
+            <button type="button" class="acc-reset" data-ids="gdsMax,tdsMax,addPct,offPct,cardBal,cardMin,stressFloor,bocRate">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="retraite">
+          <summary>Retraite et prestations</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Ce que l&rsquo;&Eacute;tat verse, et &agrave; partir de quel revenu
+              il commence &agrave; le reprendre. C&rsquo;est ici que se joue l&rsquo;&eacute;cart entre
+              les trois sc&eacute;narios.</div>
+            <div class="grid2">
+              <div class="field"><label>&Acirc;ge de fin</label><div class="row"><input type="number" id="endAge" value="95"><span>ans</span></div></div>
+              <div class="field"><label>Demande RRQ et PSV</label><div class="row"><input type="number" id="claimAge" value="65"><span>ans</span></div></div>
+              <div class="field"><label>RRQ estim&eacute; A</label><div class="row"><input type="number" id="rrqA" value="1000"><span>$/m</span></div></div>
+              <div class="field"><label>RRQ estim&eacute; B</label><div class="row"><input type="number" id="rrqB" value="900"><span>$/m</span></div></div>
+              <div class="field"><label>PSV par personne</label><div class="row"><input type="number" id="psvMo" value="740"><span>$/m</span></div></div>
+              <div class="field"><label>Seuil de r&eacute;cup&eacute;ration</label><div class="row"><input type="number" id="psvSeuil" value="93500"><span>$</span></div></div>
+              <div class="field"><label>Taux de r&eacute;cup&eacute;ration</label><div class="row"><input type="number" id="psvTaux" value="15" step="1"><span>%</span></div></div>
+              <div class="field"><label>SRG max par personne</label><div class="row"><input type="number" id="srgMo" value="640"><span>$/m</span></div></div>
+              <div class="field"><label>R&eacute;duction du SRG</label><div class="row"><input type="number" id="srgTaux" value="50" step="5"><span>%</span></div></div>
+              <div class="field"><label>Exemption de revenu</label><div class="row"><input type="number" id="srgExempt" value="5000"><span>$</span></div></div>
+              <div class="field"><label>Mont. personnel f&eacute;d.</label><div class="row"><input type="number" id="bpaFed" value="16500"><span>$</span></div></div>
+              <div class="field"><label>Mont. personnel Qc</label><div class="row"><input type="number" id="bpaQc" value="18570"><span>$</span></div></div>
+              <div class="field"><label>Minimums FERR &agrave;</label><div class="row"><input type="number" id="ferrAge" value="71"><span>ans</span></div></div>
+            </div>
+            <div style="margin-top:2px" class="toggle" id="tgRegFirst">
+              <div class="tg-track"><div class="tg-knob"></div></div>
+              <div class="tg-lbl">D&eacute;caisser l&rsquo;enregistr&eacute; en premier</div>
+            </div>
+            <div class="field-note">
+              Ces montants sont <b>index&eacute;s chaque ann&eacute;e</b> et les valeurs par
+              d&eacute;faut ci dessus sont approximatives. &Agrave; confirmer aupr&egrave;s de
+              Retraite Qu&eacute;bec et de Service Canada avant toute d&eacute;cision r&eacute;elle.
+            </div>
+            <details class="tip"><summary>Pourquoi l&rsquo;ordre de d&eacute;caissement compte</summary><div>
+              Vider le REER avant 65&nbsp;ans fait baisser le revenu imposable apr&egrave;s, donc
+              prot&egrave;ge la PSV et le SRG. Le faire apr&egrave;s produit l&rsquo;effet inverse.
+              C&rsquo;est un levier &agrave; part enti&egrave;re, pas un d&eacute;tail technique.
+            </div></details>
+            <button type="button" class="acc-reset" data-flags="regFirst" data-ids="endAge,claimAge,rrqA,rrqB,psvMo,psvSeuil,psvTaux,srgMo,srgTaux,srgExempt,bpaFed,bpaQc,ferrAge">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+        <details class="acc" data-sec="mutation">
+          <summary>Droits de mutation, Montr&eacute;al 2026</summary>
+          <div class="acc-body">
+            <div class="acc-intro">Le bar&egrave;me de la Ville, index&eacute; chaque ann&eacute;e.</div>
+            <div class="grid2">
+              <div class="field"><label>Borne 1 &middot; 0,5 %</label><div class="row"><input type="number" id="dm1" value="62900"><span>$</span></div></div>
+              <div class="field"><label>Borne 2 &middot; 1,0 %</label><div class="row"><input type="number" id="dm2" value="315000"><span>$</span></div></div>
+              <div class="field"><label>Borne 3 &middot; 1,5 %</label><div class="row"><input type="number" id="dm3" value="552300"><span>$</span></div></div>
+              <div class="field"><label>Borne 4 &middot; 2,0 %</label><div class="row"><input type="number" id="dm4" value="1104700"><span>$</span></div></div>
+              <div class="field"><label>Borne 5 &middot; 2,5 %</label><div class="row"><input type="number" id="dm5" value="2136500"><span>$</span></div></div>
+              <div class="field"><label>Facteur comparatif</label><div class="row"><input type="number" id="compFactor" value="1.00" step="0.01"><span>&times;</span></div></div>
+            </div>
+            <details class="tip"><summary>Au del&agrave; de la borne 5</summary><div>
+              3,5&nbsp;% jusqu&rsquo;&agrave; 3&nbsp;113&nbsp;000&nbsp;$, puis 4&nbsp;%. La base est la
+              plus &eacute;lev&eacute;e du prix pay&eacute; et de l&rsquo;&eacute;valuation
+              multipli&eacute;e par le facteur comparatif.
+            </div></details>
+            <button type="button" class="acc-reset" data-ids="dm1,dm2,dm3,dm4,dm5,compFactor">R&eacute;initialiser cette section</button>
+          </div>
+        </details>
+
+      </div>
 
       <div>
         <div class="lbl">Mes chiffres</div>
@@ -692,6 +931,8 @@ table.sc tbody tr:hover { background: var(--surface2); }
 
       <div class="verdicts" id="verdicts"></div>
 
+      <div class="loanbar" id="loanbar"></div>
+
       <div class="liqbar">
         <div class="liq-head">
           <div class="k">Liquidit&eacute;s requises &agrave; la signature</div>
@@ -706,6 +947,7 @@ table.sc tbody tr:hover { background: var(--surface2); }
         <button data-v="sensib">Sensibilit&eacute;</button>
         <button data-v="mensuel">Mensuel</button>
         <button data-v="qualif">Qualification</button>
+        <button data-v="retraite">Retraite</button>
         <button data-v="scenar">Sc&eacute;narios</button>
       </div>
 
@@ -720,6 +962,7 @@ table.sc tbody tr:hover { background: var(--surface2); }
             </div>
             <div class="chart-wrap"><canvas id="chart"></canvas></div>
           </div>
+          <div class="nwbar" id="nwbar"></div>
           <div class="assump" id="assump"></div>
         </div>
 
@@ -745,7 +988,7 @@ table.sc tbody tr:hover { background: var(--surface2); }
           </div>
           <div class="panel" style="flex-shrink:0">
             <div class="cmp-tot" style="border-top:none;background:transparent">
-              <div class="k">&Eacute;cart net mensuel</div>
+              <div class="k">Ce que l&rsquo;&eacute;cart devient</div>
               <div class="v" id="cmpDelta"></div>
             </div>
           </div>
@@ -754,6 +997,14 @@ table.sc tbody tr:hover { background: var(--surface2); }
         <!-- QUALIFICATION -->
         <div class="view" data-v="qualif">
           <div class="qual" id="qual"></div>
+        </div>
+
+        <!-- RETRAITE -->
+        <div class="view" data-v="retraite">
+          <div class="rt-say" id="rtSay"></div>
+          <div class="panel rt-wrap"><table class="rt-t" id="rtT"></table></div>
+          <details class="tip rt-note"><summary>Comment ces chiffres sont calcul&eacute;s</summary>
+            <div id="rtNote"></div></details>
         </div>
 
         <!-- SCENARIOS -->
@@ -792,6 +1043,16 @@ const SCHL_BANDS = [
 ];
 const SCHL_AMORT_SURCHARGE = 0.0020;  // surprime amortissement 30 ans sur pret assure
 const QST = 0.09975;                  // TVQ sur la prime, payable comptant. Revenu Quebec, 2026.
+
+// Frequences de versement. « acc » : le versement vaut le mensuel divise par f/12,
+// donc treize versements-mois par an au lieu de douze. C'est ce treizieme versement
+// qui eteint le pret plus tot, pas une remise du preteur : on affiche les deux.
+const FREQS = {
+  mensuel:  { f: 12, div: 0, lbl: 'Mensuel',                 per: 'mois' },
+  quinz:    { f: 26, div: 0, lbl: 'Aux 2 semaines',          per: '2 sem.' },
+  quinzAcc: { f: 26, div: 2, lbl: 'Aux 2 semaines accéléré', per: '2 sem.' },
+  hebdoAcc: { f: 52, div: 4, lbl: 'Hebdomadaire accéléré',   per: 'semaine' }
+};
 
 // Paliers d'imposition 2026.
 // Federal : indexation 2,0 %, taux du premier palier ramene a 14 %. Source : ARC, 2026.
@@ -836,12 +1097,18 @@ const FIELDS = ['price','assess','downPct','rate','incA','incB','rentNow','rentG
   'shockRent','horizon','notary','inspect','adjust','apprais','taxRate','insur','maint','energy',
   'mgmt','bldg','talIdx','vacancy','rentShare','parking','apprec','commis','sellFees','inflation',
   'retRate','regShare','tenIns','margOverride','discipline','gdsMax','tdsMax','addPct','offPct','cardBal',
-  'cardMin','stressFloor','bocRate','dm1','dm2','dm3','dm4','dm5','compFactor'];
+  'cardMin','stressFloor','bocRate','dm1','dm2','dm3','dm4','dm5','compFactor','term',
+  'ageA','ageB','retireAge','spendTarget','endAge','claimAge','rrqA','rrqB',
+  'psvMo','psvSeuil','psvTaux','srgMo','srgTaux','srgExempt','bpaFed','bpaQc','ferrAge'];
 
 const DEFAULTS = {};
 let envs = ENVELOPES.map(e => ({ ...e }));
 let amortYears = 25;
-let flags = { self: true, qualA: false, shock: false, cca: false };
+let freq = 'mensuel';
+const DEFAULT_FLAGS = { self: true, qualA: false, shock: false, cca: false, regFirst: false };
+const TOGGLES = [['tgSelf', 'self'], ['tgQualA', 'qualA'], ['tgShock', 'shock'], ['tgCCA', 'cca'],
+                 ['tgRegFirst', 'regFirst']];
+let flags = { ...DEFAULT_FLAGS };
 let pinned = [];
 let chart = null;
 let view = 'apercu';
@@ -883,17 +1150,22 @@ function pct(v, dec) {
 
 /* ═══════════════════════ FONCTIONS FINANCIERES ═══════════════════════ */
 
-// Taux mensuel effectif a composition semi annuelle, convention canadienne.
-function monthlyRate(annual) {
-  return Math.pow(1 + annual / 2, 1 / 6) - 1;
+// Taux periodique effectif a composition semi annuelle, convention canadienne.
+// f = 12 redonne exactement (1 + i/2)^(1/6) - 1, le taux mensuel d'origine.
+function periodicRate(annual, f) {
+  return Math.pow(1 + annual / 2, 2 / f) - 1;
 }
+function monthlyRate(annual) { return periodicRate(annual, 12); }
 
-function payment(principal, annual, years) {
+function paymentF(principal, annual, years, f) {
   if (principal <= 0) return 0;
-  const r = monthlyRate(annual), n = years * 12;
+  const r = periodicRate(annual, f), n = Math.round(years * f);
   if (r <= 0) return principal / n;
   return principal * r / (1 - Math.pow(1 + r, -n));
 }
+// Versement mensuel. Les preteurs qualifient toujours sur cet equivalent, jamais
+// sur un versement accelere : le bloc de qualification continue d'appeler celle ci.
+function payment(principal, annual, years) { return paymentF(principal, annual, years, 12); }
 
 // Prime SCHL par bande de rapport pret valeur. Aucune prime a 20 % de mise de fonds ou plus.
 function schlRate(ltv, longAmort) {
@@ -938,12 +1210,13 @@ function readState() {
   FIELDS.forEach(f => { s[f] = num(f); });
   s.margOverrideRaw = raw('margOverride');
   s.amortYears = amortYears;
+  s.freq = freq;
   s.flags = { ...flags };
   s.envs = envs.map(e => ({ ...e }));
   return s;
 }
 
-function compute(s) {
+function compute(s, NN) {
   const price = s.price, assess = s.assess;
   const out = {};
 
@@ -1017,9 +1290,14 @@ function compute(s) {
   out.margDerived = s.margOverrideRaw === '';
 
   /* ── 4. Projection annuelle ────────────────────────────────────────── */
-  const N = 30;
-  const pmt = payment(loan, s.rate / 100, s.amortYears);
-  const mr = monthlyRate(s.rate / 100);
+  const N = Math.max(30, Math.round(NN || 30));   // la vue Retraite en demande davantage
+  // La frequence pilote reellement le modele, elle n'est pas un affichage : un
+  // versement accelere fait deboursser treize versements-mois par an, ce qui change
+  // la sortie de tresorerie de l'acheteur, donc l'ecart investi, donc le croisement.
+  const fq = FREQS[s.freq] || FREQS.mensuel;
+  const pmtMo = payment(loan, s.rate / 100, s.amortYears);
+  const pmt = fq.div ? pmtMo / fq.div : paymentF(loan, s.rate / 100, s.amortYears, fq.f);
+  const mr = periodicRate(s.rate / 100, fq.f);
   const appr = s.apprec / 100, infl = s.inflation / 100, tal = s.talIdx / 100;
   const ret = s.retRate / 100, regS = s.regShare / 100, disc = s.discipline / 100;
   const share = s.rentShare / 100, vac = s.vacancy / 100;
@@ -1029,6 +1307,11 @@ function compute(s) {
   const pot0 = Math.max(out.acq.cashAvail, out.acq.cashNeeded);
 
   let bal = loan;
+  // Le terme ne pilote rien : un seul taux court sur toute la projection. Il rapporte
+  // le solde au renouvellement et les interets du terme, comme le font l'ACFC et RBC.
+  const termY = Math.max(1, Math.min(s.amortYears, Math.round(s.term) || 5));
+  let totalInterest = 0, periodsPaid = 0, payoffPeriods = 0;
+  let termBal = null, termInterest = 0, termPrincipal = 0;
   let buyReg = (pot0 - out.acq.cashNeeded) * regS, buyNon = (pot0 - out.acq.cashNeeded) * (1 - regS);
   let buyNonBook = buyNon;
   let rentReg = pot0 * regS, rentNon = pot0 * (1 - regS);
@@ -1040,13 +1323,17 @@ function compute(s) {
   for (let y = 1; y <= N; y++) {
     // amortissement de l'annee
     let interest = 0, principal = 0;
-    for (let m = 0; m < 12; m++) {
+    for (let k = 0; k < fq.f; k++) {
       if (bal <= 0) break;
       const i = bal * mr;
       const p = Math.min(pmt - i, bal);
       interest += i; principal += p; bal -= p;
+      periodsPaid++;
+      if (bal <= 0) payoffPeriods = periodsPaid;
     }
     const debtService = interest + principal;
+    totalInterest += interest;
+    if (y === termY) { termBal = bal; termInterest = totalInterest; termPrincipal = loan - bal; }
 
     const value    = price * Math.pow(1 + appr, y);
     const taxes    = assess * (s.taxRate / 100) * Math.pow(1 + appr, y - 1);
@@ -1091,17 +1378,28 @@ function compute(s) {
 
     years.push(y); buyNW.push(buyWorth); rentNW.push(rentWorth);
     flows.push({ y, interest, principal, taxes, insurC, maintC, energyC, mgmtC,
-                 rentRecv, rentTax, buyOut, rentOut, diff, value, bal, rentPaidMo });
+                 rentRecv, rentTax, taxable, buyOut, rentOut, diff, value, bal, rentPaidMo,
+                 netSale, buyReg, buyNon, buyNonBook, rentReg, rentNon, rentNonBook });
   }
 
-  out.proj = { years, buyNW, rentNW, flows, pmt, pot0 };
+  out.proj = { years, buyNW, rentNW, flows, pmt, pmtMo, pot0 };
+
+  if (termBal === null) { termBal = bal; termInterest = totalInterest; termPrincipal = loan - bal; }
+  const payoff = payoffPeriods || N * fq.f;
+  out.loan = {
+    freq: s.freq, f: fq.f, lbl: fq.lbl, per: fq.per, acc: !!fq.div,
+    pmt, pmtMo, annualOut: pmt * fq.f,
+    extraOut: pmt * fq.f - pmtMo * 12,          // le treizieme versement, dit franchement
+    term: termY, termBal, termInterest, termPrincipal, totalInterest,
+    payoffMonths: Math.round(payoff / fq.f * 12), nPayments: Math.round(payoff)
+  };
 
   // croisement : premiere annee ou acheter passe devant
   let cross = null;
-  for (let i = 0; i < N; i++) if (buyNW[i] > rentNW[i]) { cross = i + 1; break; }
+  for (let i = 0; i < 30; i++) if (buyNW[i] > rentNW[i]) { cross = i + 1; break; }
   out.cross = cross;
 
-  const h = Math.min(N, Math.max(1, Math.round(s.horizon)));
+  const h = Math.min(30, Math.max(1, Math.round(s.horizon)));
   out.h = h;
   out.advantage = buyNW[h - 1] - rentNW[h - 1];
 
@@ -1126,7 +1424,11 @@ function compute(s) {
     ],
     buyTot: f.buyOut / 12,
     rentTot: f.rentOut / 12,
-    delta: f.diff / 12
+    delta: f.diff / 12,
+    // De quoi egaliser les deux colonnes : le cote le moins cher place l'ecart.
+    // La part que la discipline laisse filer est isolee plutot que supposee nulle.
+    disc, placed: Math.abs(f.diff / 12) * disc, unplaced: Math.abs(f.diff / 12) * (1 - disc),
+    tie: Math.max(f.buyOut, f.rentOut) / 12
   };
 
   /* ── 6. Regle du 5 %, repere secondaire (Ben Felix, PWL Capital) ───── */
@@ -1190,11 +1492,336 @@ function renderVerdicts(r) {
       <div class="vd-v">${advPass ? 'Acheter ' : 'Louer '}${moneyK(Math.abs(r.advantage))}</div>
       <div class="vd-sub">${gated
         ? 'Gris&eacute; : ' + (!cashPass ? 'le comptant manque de ' + moneyK(-a.cashGap) : 'le prêt ne qualifie pas')
-        : 'Patrimoine net, apr&egrave;s impôt de sortie'}</div>
+        : (r.cross
+            ? 'Acheter passe devant &agrave; l&rsquo;ann&eacute;e <b>' + r.cross + '</b>, patrimoine net apr&egrave;s impôt de sortie'
+            : 'Acheter ne passe jamais devant sur 30 ans, patrimoine net apr&egrave;s impôt de sortie')}</div>
     </div>`;
 }
 
+
+/* ═══════════════════════════ LA RETRAITE ═════════════════════════════
+   Le patrimoine net repond mal a la question « quelle retraite ». Une equite
+   immobiliere ne se mange pas, et surtout la PSV et le SRG sont testes sur le
+   revenu : le locataire qui decaisse ses REER declenche la recuperation et perd
+   le SRG, tandis que le proprietaire d'un duplex paye garde un revenu imposable
+   bas et conserve ses prestations. C'est cette asymetrie qu'on mesure ici, et
+   aucune des six calculatrices bancaires de reference ne la montre.
+
+   Trois scenarios : louer, acheter et garder l'immeuble, acheter et le vendre a
+   l'arret de travail. Deux reponses, qui sortent du meme simulateur : le revenu
+   net mensuel soutenable, et l'age le plus hatif ou une cible tient jusqu'au bout.
+
+   Volontairement separe de compute() et appele seulement par sa vue : la grille
+   de sensibilite lance compute() 49 fois et ne doit pas payer le decaissement.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+// Facteurs de retrait minimal du FERR, age au 1er janvier. Sous 71 ans la regle
+// generale est 1/(90 - age). A verifier chaque annee, comme tout le reste.
+const FERR_MIN = { 71:.0528, 72:.0540, 73:.0553, 74:.0567, 75:.0582, 76:.0598, 77:.0617,
+  78:.0636, 79:.0658, 80:.0682, 81:.0708, 82:.0738, 83:.0771, 84:.0808, 85:.0851,
+  86:.0899, 87:.0955, 88:.1021, 89:.1099, 90:.1192, 91:.1306, 92:.1449, 93:.1634, 94:.1879 };
+function ferrMin(age) {
+  if (age >= 95) return 0.20;
+  if (age >= 71) return FERR_MIN[age];
+  return age < 90 ? 1 / (90 - age) : 0.20;
+}
+
+/* Impot reel plutot que taux marginal. A la retraite l'ecart entre les deux est
+   enorme : c'est le montant personnel de base, credit non remboursable au taux du
+   premier palier, qui rend credible le scenario a faible revenu imposable. */
+function bracketTax(table, inc) {
+  let tax = 0, prev = 0;
+  for (const b of table) {
+    if (inc <= prev) break;
+    tax += (Math.min(inc, b.upTo) - prev) * b.rate;
+    prev = b.upTo;
+  }
+  return tax;
+}
+function incomeTax(income, s) {
+  if (income <= 0) return 0;
+  const fed = Math.max(0, bracketTax(FED_2026, income) - s.bpaFed * FED_2026[0].rate) * (1 - QC_ABATEMENT);
+  const qc  = Math.max(0, bracketTax(QC_2026,  income) - s.bpaQc  * QC_2026[0].rate);
+  return fed + qc;
+}
+
+/* Prestations. La PSV se recupere au dela d'un seuil ; le SRG se teste sur le
+   revenu hors PSV et disparait beaucoup plus vite. Le SRG n'est pas imposable,
+   la PSV et le RRQ le sont. Simplification assumee : les deux tests utilisent le
+   revenu imposable hors PSV et hors SRG, ce qui evite un second point fixe. */
+function benefits(age, incTest, s, n, idx) {
+  const b = { rrq: 0, psv: 0, srg: 0, psvBrut: 0 };
+  if (age >= s.claimAge) b.rrq = (s.rrqA + (n > 1 ? s.rrqB : 0)) * 12 * idx;
+  if (age >= 65) {
+    // Le RRQ est un revenu : il entre dans les deux tests.
+    const base = Math.max(0, incTest + b.rrq);
+    b.psvBrut = s.psvMo * 12 * n * idx;
+    // La PSV se recupere par personne, sur son propre revenu net. Pour un couple
+    // on partage le revenu, ce que le fractionnement du revenu de pension permet
+    // reellement apres 65 ans. L'appliquer au revenu combine reprendrait la PSV
+    // deux fois trop tot.
+    const recup = Math.max(0, (base / n - s.psvSeuil * idx) * (s.psvTaux / 100)) * n;
+    b.psv = Math.max(0, b.psvBrut - recup);
+    // Le SRG, lui, se teste bien sur le revenu combine du couple.
+    const srgBrut  = s.srgMo * 12 * n * idx;
+    const testable = Math.max(0, base - s.srgExempt * idx);
+    b.srg = Math.max(0, srgBrut - testable * (s.srgTaux / 100));
+  }
+  b.tot = b.rrq + b.psv + b.srg;
+  return b;
+}
+
+/* Un scenario, annee par annee de l'arret de travail jusqu'a l'age de fin. Chaque
+   annee on resout le retrait qui finance les depenses apres impot ; l'impot depend
+   du retrait qui depend de l'impot, donc bissection. */
+function runScenario(kind, R, spendMo, s, base, n) {
+  const F    = base.proj.flows;
+  const yEnd = Math.max(2, Math.round(s.endAge - s.ageA));
+  const infl = 1 + s.inflation / 100;
+  const ret  = 1 + s.retRate / 100;
+  const tal  = 1 + s.talIdx / 100;
+  const share = s.rentShare / 100;
+  const f0   = F[R - 1];
+
+  let reg, non, nonBook;
+  if (kind === 'louer') { reg = f0.rentReg; non = f0.rentNon; nonBook = f0.rentNonBook; }
+  else                  { reg = f0.buyReg;  non = f0.buyNon;  nonBook = f0.buyNonBook;  }
+
+  let venteNette = 0;
+  if (kind === 'vendre') {
+    // On encaisse l'immeuble a l'arret de travail. L'exemption de residence
+    // principale ne couvre que la part occupee : seule la part locative est imposee.
+    const gain    = Math.max(0, f0.netSale - s.price);
+    const gainTax = gain * share * CAP_GAIN_INCL * base.marg;
+    venteNette = Math.max(0, f0.netSale - f0.bal - gainTax);
+    non += venteNette; nonBook += venteNette;
+  }
+
+  const rows = [];
+  let ok = true, epuise = null;
+
+  for (let t = R + 1; t <= yEnd; t++) {
+    const age = s.ageA + t;
+    const fl  = F[t - 1];
+    const idx = Math.pow(infl, t - 1);
+
+    reg *= ret; non *= ret;
+
+    let housing = 0, taxableRent = 0, rentCash = 0;
+    if (kind === 'louer') {
+      housing = fl.rentOut;
+    } else if (kind === 'garder') {
+      // Apres l'extinction de l'hypotheque il ne reste que les charges, et les
+      // loyers percus continuent. C'est ce que la projection a 30 ans ne voyait pas.
+      housing     = fl.interest + fl.principal + fl.taxes + fl.insurC + fl.maintC + fl.energyC + fl.mgmtC;
+      rentCash    = fl.rentRecv;
+      taxableRent = fl.taxable;
+    } else {
+      // Vendu : le menage redevient locataire, au loyer du marche.
+      housing = (s.rentGot * Math.pow(tal, t - 1) + s.tenIns + s.parking) * 12;
+    }
+
+    const spend  = spendMo * 12 * idx;
+    const need   = spend + housing - rentCash;
+    const minReg = age >= s.ferrAge ? reg * ferrMin(age) : 0;
+
+    const evaluate = W => {
+      let wNon = 0, wReg = 0;
+      if (s.flags.regFirst) { wReg = Math.min(W, reg); wNon = Math.min(Math.max(0, W - wReg), non); }
+      else                  { wNon = Math.min(W, non); wReg = Math.min(Math.max(0, W - wNon), reg); }
+      if (wReg < minReg) wReg = Math.min(minReg, reg);
+      const gainFrac = non > 0 ? Math.max(0, 1 - nonBook / non) : 0;
+      const gain     = wNon * gainFrac;
+      const inc      = Math.max(0, taxableRent) + wReg + gain * CAP_GAIN_INCL;
+      const bn       = benefits(age, inc, s, n, idx);
+      const taxable  = inc + bn.rrq + bn.psv;          // le SRG n'est pas imposable
+      const tax      = incomeTax(taxable, s);
+      const cash     = wNon + wReg + bn.tot - tax;
+      return { wNon, wReg, gain, inc, bn, tax, cash, taxable };
+    };
+
+    let e = evaluate(Math.max(0, minReg));
+    if (e.cash < need) {
+      let lo = 0, hi = reg + non;
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2;
+        if (evaluate(mid).cash < need) lo = mid; else hi = mid;
+      }
+      e = evaluate(hi);
+    }
+
+    const manque = Math.max(0, need - e.cash);
+    if (manque > 1) { ok = false; if (epuise === null) epuise = age; }
+
+    // retraits effectifs, le prix de base du non enregistre suit au prorata
+    const bookOut = non > 0 ? e.wNon * (nonBook / non) : 0;
+    non     = Math.max(0, non - e.wNon);
+    nonBook = Math.max(0, nonBook - bookOut);
+    reg     = Math.max(0, reg - e.wReg);
+    // un FERR force peut liberer plus que necessaire : le surplus est replace
+    const surplus = e.cash - need;
+    if (surplus > 0) { non += surplus; nonBook += surplus; }
+
+    rows.push({ age, housing, rentCash, spend, tax: e.tax, bn: e.bn, taxable: e.taxable,
+                wReg: e.wReg, wNon: e.wNon, reg, non, manque, idx });
+  }
+  return { ok, rows, kind, venteNette, potDepart: (kind === 'louer' ? f0.rentReg + f0.rentNon
+                                                                   : f0.buyReg + f0.buyNon + venteNette) };
+}
+
+/* Le revenu net mensuel soutenable : on cherche le plus haut niveau de depenses
+   qui tient jusqu'a l'age de fin. En dollars d'aujourd'hui, indexes ensuite. */
+function maxSpend(kind, R, s, base, n) {
+  if (!runScenario(kind, R, 0, s, base, n).ok) return 0;
+  let lo = 0, hi = 40000;
+  for (let k = 0; k < 28; k++) {
+    const mid = (lo + hi) / 2;
+    if (runScenario(kind, R, mid, s, base, n).ok) lo = mid; else hi = mid;
+  }
+  return lo;
+}
+
+/* L'age le plus hatif ou la cible tient. C'est la reponse inverse de la
+   precedente, tiree du meme simulateur. */
+function earliestRetire(kind, target, s, base, n) {
+  const yEnd = Math.max(2, Math.round(s.endAge - s.ageA));
+  for (let R = 1; R < yEnd; R++) {
+    if (runScenario(kind, R, target, s, base, n).ok) return s.ageA + R;
+  }
+  return null;
+}
+
+const RET_KINDS = [
+  { k: 'louer',  lbl: 'Louer',            sub: 'portefeuille liquide, loyer indexé à vie' },
+  { k: 'garder', lbl: 'Acheter et garder', sub: 'le duplex devient une rente' },
+  { k: 'vendre', lbl: 'Acheter et vendre', sub: 'encaissé à l’arrêt, puis relocataire' }
+];
+
+function retirement(s) {
+  const yEnd = Math.max(2, Math.round(s.endAge - s.ageA));
+  const base = compute(s, yEnd);
+  const n    = s.ageB > 0 ? 2 : 1;
+  const R    = Math.max(1, Math.min(yEnd - 1, Math.round(s.retireAge - s.ageA)));
+  const out  = { R, age: s.ageA + R, n, base, yEnd, scen: {} };
+
+  RET_KINDS.forEach(({ k }) => {
+    const dispo = maxSpend(k, R, s, base, n);
+    const sim   = runScenario(k, R, dispo, s, base, n);
+    const moy   = f => sim.rows.length ? sim.rows.reduce((a, x) => a + f(x), 0) / sim.rows.length : 0;
+    out.scen[k] = {
+      dispo,
+      earliest: earliestRetire(k, s.spendTarget, s, base, n),
+      pot:      sim.potDepart,
+      vente:    sim.venteNette,
+      // moyennes en dollars d'aujourd'hui : chaque annee est deflatee par son indice
+      prest:    moy(x => x.bn.tot / x.idx) / 12,
+      psvGarde: (() => {
+        const av = sim.rows.filter(x => x.bn.psvBrut > 0);
+        return av.length ? av.reduce((a, x) => a + x.bn.psv / x.bn.psvBrut, 0) / av.length * 100 : 100;
+      })(),
+      srg:      moy(x => x.bn.srg / x.idx) / 12,
+      impot:    moy(x => x.tax / x.idx) / 12,
+      imposable: moy(x => x.taxable / x.idx),
+      logement: moy(x => (x.housing - x.rentCash) / x.idx) / 12,
+      retraits: moy(x => (x.wReg + x.wNon) / x.idx) / 12,
+      rows: sim.rows
+    };
+  });
+
+  // le gagnant sur le revenu disponible, et de combien
+  const ordre = RET_KINDS.map(x => x.k).sort((a, b) => out.scen[b].dispo - out.scen[a].dispo);
+  out.gagnant = ordre[0];
+  out.ecart   = out.scen[ordre[0]].dispo - out.scen[ordre[1]].dispo;
+  out.second  = ordre[1];
+  return out;
+}
+
 function numOr(d, id) { const v = parseFloat($(id).value); return isFinite(v) ? v : d; }
+
+/* Sous chaque champ, sa traduction dans l'autre unite : un pourcentage donne des
+   dollars, des dollars donnent un pourcentage. C'est le geste le plus utile des six
+   calculatrices bancaires, et on ne le faisait que pour la mise de fonds. Toujours
+   derive, jamais saisi. */
+const HINTS = {
+  rate:        (s, r) => money(r.loan.pmtMo) + ' par mois, ' + money(r.loan.totalInterest) + ' d’intérêts en tout',
+  taxRate:     (s)    => money(s.assess * s.taxRate / 100) + ' par an',
+  maint:       (s)    => money(s.bldg * s.maint / 100) + ' la première année',
+  bldg:        (s)    => s.price > 0 ? pct(s.bldg / s.price * 100, 0) + ' du prix' : '',
+  insur:       (s)    => money(s.insur / 12) + ' par mois',
+  energy:      (s)    => money(s.energy / 12) + ' par mois',
+  commis:      (s)    => money(s.price * s.commis / 100) + ' au prix d’aujourd’hui',
+  apprec:      (s, r) => money(s.price * Math.pow(1 + s.apprec / 100, r.h)) + ' dans ' + r.h + ' ans',
+  rentShare:   (s)    => (195.1 * s.rentShare / 100).toFixed(1).replace('.', ',') + ' m² sur les 195,1 du rôle',
+  vacancy:     (s)    => money(s.rentGot * 12 * s.vacancy / 100) + ' de loyers perdus par an',
+  talIdx:      (s, r) => money(s.rentGot * Math.pow(1 + s.talIdx / 100, r.h)) + ' de loyer dans ' + r.h + ' ans',
+  parking:     (s)    => money(s.parking * 12) + ' par an',
+  tenIns:      (s)    => money(s.tenIns * 12) + ' par an',
+  retRate:     (s, r) => moneyK(r.proj.rentNW[r.h - 1]) + ' pour le locataire à ' + r.h + ' ans',
+  regShare:    (s, r) => moneyK(r.proj.pot0 * s.regShare / 100) + ' du pot de départ à l’abri',
+  discipline:  (s, r) => money(r.monthly.placed) + ' réellement placés par mois',
+  margOverride:(s, r) => r.margDerived ? 'auto : ' + pct(r.marg * 100, 2) + ' selon les barèmes 2026' : '',
+  stressFloor: (s, r) => money(r.qual.pmtStress) + ' au test, taux ' + pct(r.qual.stress * 100, 2),
+  cardMin:     (s, r) => money(r.qual.cardPmt) + ' retenus par mois',
+  compFactor:  (s, r) => 'base des droits : ' + money(r.acq.dutyBase),
+  horizon:     (s, r) => r.cross ? 'croisement à l’année ' + r.cross : 'aucun croisement sur 30 ans'
+};
+
+function renderHints(s, r) {
+  for (const id in HINTS) {
+    const el = $(id);
+    if (!el) continue;
+    const box = el.closest('.field');
+    if (!box) continue;
+    let h = box.querySelector('.hint');
+    if (!h) { h = document.createElement('span'); h.className = 'hint'; box.appendChild(h); }
+    let txt = '';
+    try { txt = HINTS[id](s, r) || ''; } catch (e) { txt = ''; }
+    h.textContent = txt;
+  }
+}
+
+/* Le versement et le recapitulatif du pret. Les six calculatrices bancaires mettent
+   ce chiffre au centre de l'ecran ; chez nous il restait invisible, et les interets
+   totaux etaient calcules puis jetes. Les trois portes gardent la vedette : le
+   versement est le chiffre le moins interessant de la comparaison, pas le plus. */
+function renderLoan(r) {
+  const L = r.loan, a = r.acq;
+  const it = (k, v) => `<div class="lb-i">${k} <b>${v}</b></div>`;
+  const yrs = Math.floor(L.payoffMonths / 12), mos = L.payoffMonths % 12;
+  const coutTotal = a.loan + L.totalInterest;
+
+  $('loanbar').innerHTML =
+      `<div class="lb-pmt">${money(L.pmt)}<span>PAR ${L.per.toUpperCase()}</span></div>`
+    + it('Pr&ecirc;t', money(a.loan))
+    + it('RPV', pct(a.ltv * 100, 1))
+    + it('Prime SCHL incluse', money(a.premium))
+    + it('Solde au terme de ' + L.term + ' ans', money(L.termBal))
+    + it('Int&eacute;r&ecirc;ts du terme', money(L.termInterest))
+    + it('Int&eacute;r&ecirc;ts totaux', money(L.totalInterest))
+    + `<div class="lb-say"><b>${L.nPayments}</b> versements sur ${yrs}&nbsp;ans${mos ? ' et '
+        + mos + '&nbsp;mois' : ''}, <b>${money(coutTotal)}</b> au total. Le solde au terme se
+        renouvellera &agrave; un taux inconnu aujourd&rsquo;hui.${L.acc
+        ? ' L&rsquo;acc&eacute;l&eacute;r&eacute; co&ucirc;te <b>' + money(L.extraOut)
+        + '</b> de plus par an&nbsp;: l&rsquo;&eacute;conomie d&rsquo;int&eacute;r&ecirc;ts vient'
+        + ' de l&agrave;, pas d&rsquo;une remise du pr&ecirc;teur.' : ''}</div>`;
+}
+
+/* Quelques nombres qui resument la courbe, sur le patron de la Banque Nationale. */
+function renderNW(r) {
+  const P = r.proj;
+  const at = y => {
+    const b = P.buyNW[y - 1], l = P.rentNW[y - 1];
+    return `<div class="nw-i">Apr&egrave;s ${y}&nbsp;ans &middot;
+      Louer <b class="${l > b ? 'pos' : ''}">${moneyK(l)}</b> /
+      Acheter <b class="${b > l ? 'pos' : ''}">${moneyK(b)}</b></div>`;
+  };
+  const ys = [r.h];
+  if (r.cross && ys.indexOf(r.cross) < 0) ys.push(r.cross);
+  if (ys.indexOf(30) < 0) ys.push(30);
+  ys.sort((x, y) => x - y);
+  $('nwbar').innerHTML =
+    `<div class="nw-k">Pour un pot de d&eacute;part de ${moneyK(P.pot0)}</div>` + ys.map(at).join('');
+}
 
 function renderLiq(r) {
   const a = r.acq;
@@ -1411,18 +2038,31 @@ function renderMonthly(r) {
   const rows = arr => arr.filter(x => Math.abs(x.v) > 0.5).map(x =>
     `<div class="cmp-r ${x.cls || ''}"><span>${x.k}</span><span class="v">${money(x.v)}</span></div>`).join('');
 
+  // Les deux colonnes tombent sur le meme total, comme chez Banque Nationale : le
+  // cote le moins cher place l'ecart, et la comparaison devient lisible d'un coup
+  // d'oeil. On va plus loin qu'eux en isolant la part que la discipline laisse
+  // filer, au lieu de la supposer nulle. La ligne disparait a 100 % de discipline.
+  const surplus = [
+    { k: 'Épargne placée', v: m.placed, cls: 'credit' },
+    { k: 'Écart non placé', v: m.unplaced, cls: 'fric' }
+  ];
+
   $('cmpBuy').innerHTML = `
     <div class="cmp-hd"><div class="t">Acheter</div><div class="s">Rez de chauss&eacute;e occup&eacute;, &eacute;tage lou&eacute;, ann&eacute;e 1</div></div>
-    <div class="cmp-rows">${rows(m.buy)}</div>
-    <div class="cmp-tot"><div class="k">Sortie nette</div><div class="v">${money(m.buyTot)}</div></div>`;
+    <div class="cmp-rows">${rows(m.delta < 0 ? m.buy.concat(surplus) : m.buy)}</div>
+    <div class="cmp-tot"><div class="k">Sortie totale</div><div class="v">${money(m.tie)}</div></div>`;
 
   $('cmpRent').innerHTML = `
     <div class="cmp-hd"><div class="t">Louer</div><div class="s">&Eacute;tage occup&eacute;, situation actuelle</div></div>
-    <div class="cmp-rows">${rows(m.rent)}</div>
-    <div class="cmp-tot"><div class="k">Sortie nette</div><div class="v">${money(m.rentTot)}</div></div>`;
+    <div class="cmp-rows">${rows(m.delta > 0 ? m.rent.concat(surplus) : m.rent)}</div>
+    <div class="cmp-tot"><div class="k">Sortie totale</div><div class="v">${money(m.tie)}</div></div>`;
 
-  const d = m.delta;
-  $('cmpDelta').innerHTML = `<span class="${d > 0 ? 'neg' : 'pos'}">${d > 0 ? 'Acheter coûte ' : 'Acheter économise '}${money(Math.abs(d))} de plus par mois</span>`;
+  const cote = m.delta > 0 ? 'le locataire' : 'l’acheteur';
+  $('cmpDelta').innerHTML = m.unplaced > 0.5
+    ? `<span class="fric">${money(m.placed)} r&eacute;ellement plac&eacute;s par ${cote},
+       ${money(m.unplaced)} qui filent &agrave; ${pct(m.disc * 100, 0)} de discipline</span>`
+    : `<span class="pos">${money(m.placed)} plac&eacute;s par ${cote} chaque mois,
+       discipline suppos&eacute;e parfaite</span>`;
 }
 
 function renderQual(r) {
@@ -1471,7 +2111,7 @@ function renderQual(r) {
   html += `<div class="panel q-detail">
     <div class="q-dl"><span>Taux de résistance retenu</span><span class="v">${pct(q.stress * 100, 2)}</span></div>
     <div class="q-dl"><span>Versement mensuel au taux de résistance</span><span class="v">${money(q.pmtStress)}</span></div>
-    <div class="q-dl"><span>Versement mensuel au taux contractuel</span><span class="v">${money(r.proj.pmt)}</span></div>
+    <div class="q-dl"><span>Versement mensuel au taux contractuel</span><span class="v">${money(r.proj.pmtMo)}</span></div>
     <div class="q-dl"><span>Taxes municipales et scolaires</span><span class="v">${money(q.taxMo)}</span></div>
     <div class="q-dl"><span>Chauffage retenu</span><span class="v">${money(q.heatMo)}</span></div>
     <div class="q-dl"><span>Paiement minimum de cartes retenu</span><span class="v fric">${money(q.cardPmt)}</span></div>
@@ -1481,6 +2121,67 @@ function renderQual(r) {
   </div>`;
 
   $('qual').innerHTML = html;
+}
+
+/* Les deux reponses demandees, cote a cote. On ne rend pas un patrimoine net :
+   on rend des dollars par mois qu'on peut reellement depenser. */
+const RET_ROWS = [
+  { k: 'Revenu net disponible',        get: x => x.dispo,     fmt: v => money(v) + ' /mois', dir:  1, cls: 'hero' },
+  { k: 'dont prestations publiques',   get: x => x.prest,     fmt: v => money(v) + ' /mois', dir:  0, cls: 'sub' },
+  { k: 'retraits bruts, minimums FERR compris', get: x => x.retraits, fmt: v => money(v) + ' /mois', dir: 0, cls: 'sub' },
+  { k: 'Coût du logement, net des loyers perçus', get: x => x.logement, fmt: v => money(v) + ' /mois', dir: -1 },
+  { k: 'Revenu imposable moyen',       get: x => x.imposable, fmt: v => money(v) + ' /an',   dir:  0 },
+  { k: 'Impôt moyen',                  get: x => x.impot,     fmt: v => money(v) + ' /mois', dir: -1 },
+  { k: 'PSV conservée après récupération', get: x => x.psvGarde, fmt: v => pct(v, 0),        dir:  1 },
+  { k: 'SRG reçu',                     get: x => x.srg,       fmt: v => money(v) + ' /mois', dir:  1 },
+  { k: 'Portefeuille à l’arrêt de travail', get: x => x.pot,  fmt: v => moneyK(v),           dir:  1 },
+  { k: 'Âge le plus hâtif pour arrêter', get: x => x.earliest,
+    fmt: v => v === null ? 'jamais' : v + ' ans', dir: -1, nul: true }
+];
+
+function renderRetraite() {
+  const s = readState();
+  const R = retirement(s);
+  const lbl = k => RET_KINDS.find(x => x.k === k).lbl;
+
+  $('rtSay').innerHTML = `
+    <div class="t">À ${R.age}&nbsp;ans, <b>${lbl(R.gagnant).toLowerCase()}</b> laisse
+      <b>${money(R.ecart)} de plus à dépenser chaque mois</b> que ${lbl(R.second).toLowerCase()}.</div>
+    <div class="s">Revenu net après impôt et après logement, en dollars d’aujourd’hui, soutenable de
+      ${R.age} à ${s.endAge}&nbsp;ans. ${R.n > 1 ? 'Deux personnes' : 'Une personne'} au régime
+      québécois. La cible saisie est de ${money(s.spendTarget)} par mois.</div>`;
+
+  const head = '<thead><tr><th></th>' + RET_KINDS.map(x =>
+    `<th>${x.lbl}<span class="sub">${x.sub}</span></th>`).join('') + '</tr></thead>';
+
+  const body = RET_ROWS.map(r => {
+    const vals = RET_KINDS.map(x => r.get(R.scen[x.k]));
+    // le meilleur de la ligne, en tenant compte du sens : plus haut n'est pas
+    // toujours mieux, et « jamais » doit perdre au lieu de gagner
+    const cmp = vals.map(v => (v === null || v === undefined)
+      ? (r.dir >= 0 ? -Infinity : Infinity) : v);
+    let best = null;
+    if (r.dir !== 0) {
+      const b = r.dir > 0 ? Math.max.apply(null, cmp) : Math.min.apply(null, cmp);
+      if (isFinite(b) && cmp.filter(v => v === b).length === 1) best = b;
+    }
+    return `<tr class="${r.cls || ''}"><td>${r.k}</td>` + vals.map((v, i) =>
+      `<td class="${best !== null && cmp[i] === best ? 'win' : ''}">${r.fmt(v)}</td>`).join('') + '</tr>';
+  }).join('');
+
+  $('rtT').innerHTML = head + '<tbody>' + body + '</tbody>';
+
+  const g = R.scen[R.gagnant];
+  $('rtNote').innerHTML = `
+    Le revenu disponible est le plus haut niveau de dépenses qui tient jusqu’à ${s.endAge}&nbsp;ans,
+    indexé à ${pct(s.inflation)} par an, retraits pris ${s.flags.regFirst
+      ? 'dans l’enregistré d’abord' : 'dans le non enregistré d’abord'} et minimums FERR forcés
+    à partir de ${s.ferrAge}&nbsp;ans. <b>Les montants de RRQ, de PSV et de SRG, leurs seuils et
+    leurs taux de récupération sont des valeurs par défaut approximatives</b>&nbsp;: ils sont
+    indexés, ils vivent tous dans la section « Retraite et prestations », et ils sont à confirmer
+    auprès de Retraite Québec et de Service Canada avant toute décision. Le SRG est traité comme
+    non imposable&nbsp;; les crédits d’âge et pour revenu de pension ne sont pas modélisés, ce qui
+    surestime légèrement l’impôt des trois scénarios de la même façon.`;
 }
 
 function renderScenarios() {
@@ -1558,6 +2259,22 @@ function run() {
     dn.innerHTML = `RPV ${pct(r.acq.ltv * 100, 1)}, aucune prime SCHL. Plancher 5/10&nbsp;: ${money(r.acq.minDown)}.`;
   }
 
+  const L = r.loan;
+  const fn = $('freqNote');
+  if (L.acc || L.f !== 12) {
+    const yrs = Math.floor(L.payoffMonths / 12), mos = L.payoffMonths % 12;
+    fn.className = 'field-note';
+    fn.innerHTML = `<b>${money(L.pmt)}</b> par ${L.per}, soit <b>${money(L.extraOut)}</b> de plus
+      par an qu'en mensuel. Le pr&ecirc;t s'&eacute;teint en ${yrs}&nbsp;ans, ${mos}&nbsp;mois
+      au lieu de ${s.amortYears}. L'&eacute;conomie d'int&eacute;r&ecirc;ts vient de ce
+      d&eacute;bours&eacute; suppl&eacute;mentaire, pas d'une remise du pr&ecirc;teur.`;
+  } else {
+    fn.className = 'field-note plain';
+    fn.innerHTML = `<b>${money(L.pmtMo)}</b> par mois. Le terme ne pilote rien dans le
+      mod&egrave;le&nbsp;: un seul taux court sur toute la projection. Il sert &agrave; lire
+      le solde au renouvellement.`;
+  }
+
   const mn = $('margNote');
   mn.innerHTML = r.margDerived
     ? `Taux marginal d&eacute;riv&eacute; des bar&egrave;mes 2026&nbsp;: <b>${pct(r.marg * 100, 2)}</b>
@@ -1571,11 +2288,15 @@ function run() {
   $('ccaNote').hidden = !flags.cca;
 
   renderVerdicts(r);
+  renderLoan(r);
+  renderHints(s, r);
+  document.querySelector('.right').classList.toggle('vue-retraite', view === 'retraite');
   renderLiq(r);
-  if (view === 'apercu')  { renderChart(r); renderAssump(r); }
+  if (view === 'apercu')  { renderChart(r); renderNW(r); renderAssump(r); }
   if (view === 'sensib')  renderHeat();
   if (view === 'mensuel') renderMonthly(r);
   if (view === 'qualif')  renderQual(r);
+  if (view === 'retraite') renderRetraite();
 
   $('envTot').textContent = money(r.acq.envTotal);
   $('foot').innerHTML = `Bar&egrave;mes 2026&nbsp;: SCHL, ARC, Finances Qu&eacute;bec, Ville de Montr&eacute;al.
@@ -1604,12 +2325,38 @@ function bind() {
     b.classList.add('on'); amortYears = +b.dataset.v; run();
   }));
 
+  $('freq').addEventListener('change', () => { freq = $('freq').value; run(); });
+
+  // Reset propre a chaque section, comme le lien « Reinitialiser » de la Banque
+  // Nationale : on retombe sur les defauts captures au chargement, rien d'autre.
+  document.querySelectorAll('.acc-reset').forEach(b => b.addEventListener('click', () => {
+    (b.dataset.ids || '').split(',').filter(Boolean).forEach(id => {
+      if (id in DEFAULTS) $(id).value = DEFAULTS[id];
+    });
+    (b.dataset.flags || '').split(',').filter(Boolean).forEach(k => {
+      flags[k] = DEFAULT_FLAGS[k];
+      const t = TOGGLES.find(x => x[1] === k);
+      if (t) $(t[0]).classList.toggle('on', flags[k]);
+    });
+    run();
+  }));
+
+  // Rail repliable. La heatmap est un <table> en CSS pur, elle ne se redimensionne
+  // pas toute seule : on relance le rendu quand la transition de largeur se termine.
+  $('railTg').addEventListener('click', () => {
+    const off = document.querySelector('.app').classList.toggle('railoff');
+    $('railTg').textContent = off ? 'Modifier les détails' : 'Masquer les détails';
+  });
+  document.querySelector('.left').addEventListener('transitionend', ev => {
+    if (ev.propertyName === 'width') run();
+  });
+
   const tg = (id, key) => $(id).addEventListener('click', () => {
     flags[key] = !flags[key];
     $(id).classList.toggle('on', flags[key]);
     run();
   });
-  tg('tgSelf', 'self'); tg('tgQualA', 'qualA'); tg('tgShock', 'shock'); tg('tgCCA', 'cca');
+  TOGGLES.forEach(([id, k]) => tg(id, k));
 
   $('tabs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     $('tabs').querySelectorAll('button').forEach(x => x.classList.remove('on'));
@@ -1641,7 +2388,7 @@ function bind() {
       exporte: new Date().toISOString().slice(0, 10),
       champs: Object.fromEntries(FIELDS.map(f => [f, $(f).value])),
       enveloppes: envs.map(e => ({ id: e.id, v: e.v, on: e.on })),
-      amortYears, flags };
+      amortYears, freq, flags };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1672,10 +2419,13 @@ function bind() {
           $('amortSeg').querySelectorAll('button').forEach(b =>
             b.classList.toggle('on', +b.dataset.v === amortYears));
         }
+        if (typeof d.freq === 'string' && FREQS[d.freq]) {
+          freq = d.freq;
+          $('freq').value = freq;
+        }
         if (d.flags) {
           Object.keys(flags).forEach(k => { if (typeof d.flags[k] === 'boolean') flags[k] = d.flags[k]; });
-          [['tgSelf','self'],['tgQualA','qualA'],['tgShock','shock'],['tgCCA','cca']]
-            .forEach(([id, k]) => $(id).classList.toggle('on', flags[k]));
+          TOGGLES.forEach(([id, k]) => $(id).classList.toggle('on', flags[k]));
         }
         renderEnvelopes(); run(); renderScenarios();
         note('Chiffres chargés' + (d.exporte ? ', export du ' + d.exporte : '') + '.', false);
@@ -1699,8 +2449,9 @@ function bind() {
     envs = ENVELOPES.map(e => ({ ...e }));
     amortYears = 25;
     $('amortSeg').querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === 0));
-    flags = { self: true, qualA: false, shock: false, cca: false };
-    ['tgSelf','tgQualA','tgShock','tgCCA'].forEach((id, i) => $(id).classList.toggle('on', i === 0));
+    freq = 'mensuel'; $('freq').value = freq;
+    flags = { ...DEFAULT_FLAGS };
+    TOGGLES.forEach(([id, k]) => $(id).classList.toggle('on', flags[k]));
     pinned = [];
     $('ioNote').className = 'field-note plain';
     $('ioNote').innerHTML = IO_NOTE;
