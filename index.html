@@ -864,8 +864,8 @@ table.sc tbody tr:hover { background: var(--surface2); }
               <div class="field"><label>SRG max par personne</label><div class="row"><input type="number" id="srgMo" value="640"><span>$/m</span></div></div>
               <div class="field"><label>R&eacute;duction du SRG</label><div class="row"><input type="number" id="srgTaux" value="50" step="5"><span>%</span></div></div>
               <div class="field"><label>Exemption de revenu</label><div class="row"><input type="number" id="srgExempt" value="5000"><span>$</span></div></div>
-              <div class="field"><label>Mont. personnel f&eacute;d.</label><div class="row"><input type="number" id="bpaFed" value="16500"><span>$</span></div></div>
-              <div class="field"><label>Mont. personnel Qc</label><div class="row"><input type="number" id="bpaQc" value="18570"><span>$</span></div></div>
+              <div class="field"><label>Mont. personnel f&eacute;d.</label><div class="row"><input type="number" id="bpaFed" value="16452"><span>$</span></div></div>
+              <div class="field"><label>Mont. personnel Qc</label><div class="row"><input type="number" id="bpaQc" value="18952"><span>$</span></div></div>
               <div class="field"><label>Minimums FERR &agrave;</label><div class="row"><input type="number" id="ferrAge" value="71"><span>ans</span></div></div>
             </div>
             <div style="margin-top:2px" class="toggle" id="tgRegFirst">
@@ -1042,6 +1042,7 @@ const SCHL_BANDS = [
   { ltv: 0.95, rate: 0.0400 }
 ];
 const SCHL_AMORT_SURCHARGE = 0.0020;  // surprime amortissement 30 ans sur pret assure
+const INSURED_MAX_PRICE = 1500000;    // un pret n'est assurable que sous ce prix. Finances Canada, 15 decembre 2024.
 const QST = 0.09975;                  // TVQ sur la prime, payable comptant. Revenu Quebec, 2026.
 
 // Frequences de versement. « acc » : le versement vaut le mensuel divise par f/12,
@@ -1169,7 +1170,7 @@ function payment(principal, annual, years) { return paymentF(principal, annual, 
 
 // Prime SCHL par bande de rapport pret valeur. Aucune prime a 20 % de mise de fonds ou plus.
 function schlRate(ltv, longAmort) {
-  if (ltv <= 0.80) return 0;
+  if (ltv <= 0.80 + 1e-9) return 0;
   const band = SCHL_BANDS.find(b => ltv <= b.ltv + 1e-9);
   if (!band) return 0;                       // au dela de 95 % le pret n'est pas assurable
   return band.rate + (longAmort ? SCHL_AMORT_SURCHARGE : 0);
@@ -1232,8 +1233,10 @@ function compute(s, NN) {
   const loanBase = Math.max(0, price - down);
   const ltv = price > 0 ? loanBase / price : 0;
   const longAmort = s.amortYears > 25;
-  const insured = ltv > 0.80;
-  const premRate = schlRate(ltv, longAmort);
+  // Tolerance d'arrondi : 5 % de mise de fonds donne parfois 0,9500000000000001.
+  const insured = ltv > 0.80 + 1e-9;
+  const overCap = insured && price >= INSURED_MAX_PRICE;
+  const premRate = overCap ? 0 : schlRate(ltv, longAmort);
   const premium = loanBase * premRate;
   const qstOnPrem = premium * QST;                // non financable, payable comptant
   const loan = loanBase + premium;                // la prime est ajoutee au capital
@@ -1249,7 +1252,7 @@ function compute(s, NN) {
 
   out.acq = { minDown, minDownPct, downPct, down, ltv, insured, premRate, premium, qstOnPrem, loan, loanBase,
               dutyBase, duty, otherClosing, cashNeeded, envTotal, cashAvail, cashGap,
-              belowMin: down < minDown - 0.5, notInsurable: ltv > 0.95 };
+              belowMin: down < minDown - 0.5, notInsurable: overCap || ltv > 0.95 + 1e-9, overCap };
 
   /* ── 2. Qualification, au taux de resistance ───────────────────────── */
   const stress = Math.max(s.stressFloor / 100, s.rate / 100 + 0.02);
@@ -1538,12 +1541,17 @@ function bracketTax(table, inc) {
   }
   return tax;
 }
+// Revenu en dollars de 2026. Pour une annee future, passer par taxAt().
 function incomeTax(income, s) {
   if (income <= 0) return 0;
   const fed = Math.max(0, bracketTax(FED_2026, income) - s.bpaFed * FED_2026[0].rate) * (1 - QC_ABATEMENT);
   const qc  = Math.max(0, bracketTax(QC_2026,  income) - s.bpaQc  * QC_2026[0].rate);
   return fed + qc;
 }
+
+// Les paliers et les montants personnels sont indexes chaque annee. Les figer a 2026
+// face a des revenus nominaux surestimait l'impot, de plus en plus avec l'age.
+function taxAt(income, s, idx) { return idx * incomeTax(income / idx, s); }
 
 /* Prestations. La PSV se recupere au dela d'un seuil ; le SRG se teste sur le
    revenu hors PSV et disparait beaucoup plus vite. Le SRG n'est pas imposable,
@@ -1635,12 +1643,14 @@ function runScenario(kind, R, spendMo, s, base, n) {
       const inc      = Math.max(0, taxableRent) + wReg + gain * CAP_GAIN_INCL;
       const bn       = benefits(age, inc, s, n, idx);
       const taxable  = inc + bn.rrq + bn.psv;          // le SRG n'est pas imposable
-      const tax      = incomeTax(taxable, s);
+      const tax      = taxAt(taxable, s, idx);
       const cash     = wNon + wReg + bn.tot - tax;
       return { wNon, wReg, gain, inc, bn, tax, cash, taxable };
     };
 
-    let e = evaluate(Math.max(0, minReg));
+    // evaluate() impose deja le minimum du FERR : partir de 0 evite de vendre en plus
+    // du non enregistre dont personne n'a besoin.
+    let e = evaluate(0);
     if (e.cash < need) {
       let lo = 0, hi = reg + non;
       for (let k = 0; k < 40; k++) {
@@ -2100,8 +2110,9 @@ function renderQual(r) {
       l’autre monde.</div>`;
   }
   if (r.acq.notInsurable) {
-    html += `<div class="q-flag"><b>Prêt non assurable.</b> Le rapport prêt valeur dépasse
-      95&nbsp;%. Aucun assureur ne couvre au delà, donc aucun prêteur ne finance.</div>`;
+    html += `<div class="q-flag"><b>Prêt non assurable.</b> ${r.acq.overCap
+      ? `À ${money(INSURED_MAX_PRICE)} et plus, un prêt ne s’assure pas. Il faut 20&nbsp;% de mise de fonds, soit ${money(s.price * 0.2)}.`
+      : 'Le rapport prêt valeur dépasse 95&nbsp;%. Aucun assureur ne couvre au delà, donc aucun prêteur ne finance.'}</div>`;
   }
   if (r.acq.belowMin) {
     html += `<div class="q-flag"><b>Mise de fonds sous le plancher.</b> La règle 5/10 exige
@@ -2249,6 +2260,9 @@ function run() {
   if (r.acq.belowMin) {
     dn.className = 'field-note';
     dn.innerHTML = `Plancher 5/10&nbsp;: <b>${money(r.acq.minDown)}</b> requis, il manque ${money(r.acq.minDown - r.acq.down)}.`;
+  } else if (r.acq.overCap) {
+    dn.className = 'field-note';
+    dn.innerHTML = `À ${money(INSURED_MAX_PRICE)} et plus, le pr&ecirc;t ne s’assure pas&nbsp;: <b>20&nbsp;%</b> requis, soit ${money(s.price * 0.2)}.`;
   } else if (r.acq.premium > 0) {
     dn.className = 'field-note';
     dn.innerHTML = `RPV ${pct(r.acq.ltv * 100, 1)}, prime SCHL ${pct(r.acq.premRate * 100, 2)} soit

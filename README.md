@@ -94,6 +94,7 @@ Tout ce qui suit est modifiable dans l'interface, la colonne de droite dit où.
 |---|---|---|---|
 | Mise de fonds | curseur de 5 % à 20 % du prix, jamais un montant en dollars | choix d'interface | curseur Mise de fonds |
 | Plancher de mise de fonds | 5 % sur les premiers 500 000 $, 10 % au delà | Règle propriétaire occupant, 1 à 2 logements | calculé, marqué sur le curseur |
+| Prix maximum assurable | 1 500 000 $, à partir duquel 20 % de mise de fonds sont exigés | Ministère des Finances du Canada, 15 décembre 2024 | `INSURED_MAX_PRICE` |
 | Prime SCHL | 0,60 % à 4,00 % selon le rapport prêt valeur, aucune prime à 80 % ou moins | Barème SCHL 2026, 1 à 2 logements | `SCHL_BANDS` |
 | Surprime amortissement 30 ans | 0,20 % sur prêt assuré | SCHL, amortissement prolongé | `SCHL_AMORT_SURCHARGE` |
 | TVQ sur la prime | 9,975 %, payable comptant, non finançable | Revenu Québec 2026 | `QST` |
@@ -121,7 +122,7 @@ Tout ce qui suit est modifiable dans l'interface, la colonne de droite dit où.
 | PSV | 740 $ par mois et par personne, **valeur approximative à confirmer** | Service Canada, indexée trimestriellement | champ PSV par personne |
 | Récupération de la PSV | 15 % du revenu net au delà de 93 500 $, **calculée par personne** et non sur le revenu du ménage | Impôt de récupération de la SV | champs Seuil et Taux de récupération |
 | SRG | 640 $ par mois et par personne au maximum, réduit de 50 % du revenu combiné au delà de 5 000 $, **non imposable** | Service Canada, **valeurs approximatives à confirmer** | section Retraite et prestations |
-| Impôt à la retraite | barème réel plutôt que taux marginal, montant personnel de base traité en crédit non remboursable au taux du premier palier | ARC et Finances Québec | champs Montant personnel féd. et Qc |
+| Impôt à la retraite | barème réel plutôt que taux marginal, montant personnel de base (16 452 $ fédéral, 18 952 $ Québec) traité en crédit non remboursable au taux du premier palier. **Paliers et montants indexés à l'inflation chaque année** | ARC et Revenu Québec, 2026 | champs Montant personnel féd. et Qc |
 | Retraits minimums du FERR | facteurs prescrits à partir de 71 ans, 1/(90 − âge) avant | `FERR_MIN` | champ Minimums FERR à |
 | Ordre de décaissement | non enregistré d'abord par défaut, enregistré ensuite | choix de modèle, c'est un levier | bascule Décaisser l'enregistré en premier |
 
@@ -148,8 +149,7 @@ d'intérêts : l'économie vient de ce déboursé, pas d'une remise du prêteur.
 
 ### Les montants de prestations sont à confirmer
 
-Les valeurs par défaut de PSV, de SRG, du seuil de récupération et des montants personnels de base
-sont **approximatives**. Elles sont toutes indexées, elles vivent toutes dans la section
+Les valeurs par défaut de PSV, de SRG et du seuil de récupération sont **approximatives**. Elles sont toutes indexées, elles vivent toutes dans la section
 « Retraite et prestations », et aucune n'est codée en dur hors d'un champ modifiable. Elles sont à
 confirmer auprès de **Retraite Québec** et de **Service Canada** avant toute décision réelle.
 
@@ -210,7 +210,8 @@ Un seul fichier `index.html`, HTML, CSS et JS inclus. Aucun bundler, aucune éta
 le fichier localement suffit, à ceci près que `vendor/chart.umd.min.js` ne se charge pas en
 `file://` dans tous les navigateurs. Le cas est géré : si Chart.js manque, le graphique affiche un
 message et le reste de l'outil, les trois verdicts compris, continue de fonctionner. Pour un test
-local complet, servir le dossier en HTTP.
+local complet, servir le dossier en HTTP. `node --test` vérifie le modèle avec les valeurs par défaut
+de la page.
 
 Chart.js 4.4.1 est inclus dans `vendor/` (licence MIT, bannière d'origine conservée), copié tel
 quel depuis le dépôt `simulateur-retraite`. Aucun CDN. La grille de sensibilité est en CSS pur :
